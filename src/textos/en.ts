@@ -80,6 +80,24 @@ const en: Textos = {
     lugar: 'On-site in Ambato or remote',
     carrera: 'Final semesters of my degree',
   },
+
+  proyectos: {
+    etiqueta: 'Projects',
+    titulo: "What I've built",
+    ayuda: 'Hover over a card or tap it to see the full description.',
+    filtrar: 'Filter projects',
+    filtros: {
+      todos: 'All',
+      ia: 'AI',
+      web: 'Web and apps',
+      infra: 'Linux and infra',
+      cloud: 'Cloud',
+      seg: 'Security',
+    },
+    problematica: 'Problem',
+    solucion: 'Solution',
+    detalles: 'Details',
+  },
 };
 
 export default en;

@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import Inicio from './Inicio.astro';
 import Menu from './Menu.astro';
 import Perfil from './Perfil.astro';
+import Proyectos from './Proyectos.astro';
 import { textos, type Idioma } from '../textos';
 
 interface Props {
@@ -21,6 +22,7 @@ const t = textos[idioma];
   <main id="contenido">
     <Inicio idioma={idioma} />
     <Perfil idioma={idioma} />
+    <Proyectos idioma={idioma} />
   </main>
 </Base>
 

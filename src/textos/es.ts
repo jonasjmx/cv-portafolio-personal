@@ -78,6 +78,24 @@ const es = {
     lugar: 'Presencial en Ambato o remoto',
     carrera: 'Últimos semestres de la carrera',
   },
+
+  proyectos: {
+    etiqueta: 'Proyectos',
+    titulo: 'Lo que he construido',
+    ayuda: 'Pasa el mouse sobre una tarjeta o tócala para ver la descripción completa.',
+    filtrar: 'Filtrar proyectos',
+    filtros: {
+      todos: 'Todos',
+      ia: 'IA',
+      web: 'Web y apps',
+      infra: 'Linux e infra',
+      cloud: 'Cloud',
+      seg: 'Seguridad',
+    },
+    problematica: 'Problemática',
+    solucion: 'Solución',
+    detalles: 'Detalles',
+  },
 };
 
 export type Textos = typeof es;
