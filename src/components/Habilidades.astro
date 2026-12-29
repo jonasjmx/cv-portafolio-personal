@@ -1,0 +1,209 @@
+---
+import Icono from './Icono.astro';
+import { habilidades } from '../datos/habilidades';
+import { textos, type Idioma } from '../textos';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const { idioma } = Astro.props;
+const t = textos[idioma].habilidades;
+---
+
+<section class="seccion" id="habilidades">
+  <div class="contenedor">
+    <p class="sobretitulo"><Icono nombre="microchip" />{t.etiqueta}</p>
+    <h2>{t.titulo}</h2>
+    <p class="ayuda">{t.ayuda}</p>
+    <script is:inline>
+      document.getElementById('habilidades').classList.add('con-pestanas');
+    </script>
+
+    <div class="pestanas" role="tablist" aria-label={t.etiqueta}>
+      {
+        habilidades.map(({ id, icono }, n) => (
+          <button
+            type="button"
+            role="tab"
+            id={`pestana-${id}`}
+            aria-controls={`panel-${id}`}
+            aria-selected={n === 0 ? 'true' : 'false'}
+            tabindex={n === 0 ? 0 : -1}
+          >
+            <Icono nombre={icono} />
+            {t.categorias[id]}
+          </button>
+        ))
+      }
+    </div>
+
+    {
+      habilidades.map(({ id, habilidades: lista }, n) => (
+        <div
+          class:list={['panel', { elegido: n === 0 }]}
+          role="tabpanel"
+          id={`panel-${id}`}
+          aria-labelledby={`pestana-${id}`}
+          tabindex="0"
+        >
+          <h3>{t.categorias[id]}</h3>
+          <ul>
+            {lista.map(({ nombre, icono }) => (
+              <li>
+                <Icono nombre={icono} />
+                <span>{typeof nombre === 'string' ? nombre : nombre[idioma]}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  const pestanas = [...document.querySelectorAll<HTMLButtonElement>('.pestanas [role="tab"]')];
+
+  function elegir(elegida: HTMLButtonElement) {
+    pestanas.forEach((pestana) => {
+      const activa = pestana === elegida;
+      pestana.setAttribute('aria-selected', String(activa));
+      pestana.tabIndex = activa ? 0 : -1;
+      document
+        .getElementById(pestana.getAttribute('aria-controls')!)!
+        .classList.toggle('elegido', activa);
+    });
+  }
+
+  pestanas.forEach((pestana, n) => {
+    pestana.addEventListener('click', () => elegir(pestana));
+
+    // Con el teclado: flechas, Inicio y Fin
+    pestana.addEventListener('keydown', (e) => {
+      const destino = {
+        ArrowRight: (n + 1) % pestanas.length,
+        ArrowLeft: (n - 1 + pestanas.length) % pestanas.length,
+        Home: 0,
+        End: pestanas.length - 1,
+      }[e.key];
+      if (destino === undefined) return;
+      e.preventDefault();
+      elegir(pestanas[destino]);
+      pestanas[destino].focus();
+    });
+  });
+</script>
+
+<style>
+  .pestanas {
+    display: none;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .pestanas button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    background: var(--superficie);
+    border: 1px solid var(--linea);
+    border-radius: 12px;
+    color: var(--texto-secundario);
+    cursor: pointer;
+    font: 600 13px var(--letra);
+    transition:
+      background 0.25s,
+      color 0.25s,
+      border-color 0.25s;
+  }
+
+  .pestanas button:hover {
+    border-color: var(--cobre);
+    color: var(--texto);
+  }
+
+  .pestanas button[aria-selected='true'] {
+    background: var(--cobre);
+    border-color: var(--cobre);
+    color: var(--sobre-cobre);
+  }
+
+  .panel + .panel {
+    margin-top: 28px;
+  }
+
+  h3 {
+    margin-bottom: 14px;
+    color: var(--cobre-claro);
+    font-size: 14px;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+    gap: 14px;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 22px 16px;
+    background: var(--superficie);
+    border: 1px solid var(--linea);
+    border-radius: 14px;
+    text-align: center;
+    transition:
+      background 0.3s,
+      border-color 0.3s,
+      color 0.3s;
+  }
+
+  li :global(.icono) {
+    margin: 0 auto 12px;
+    color: var(--cobre-claro);
+    font-size: 30px;
+    transition: color 0.3s;
+  }
+
+  li span {
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  li:hover {
+    background: var(--cobre-claro);
+    border-color: var(--cobre-claro);
+    color: var(--sobre-cobre);
+  }
+
+  li:hover :global(.icono) {
+    color: inherit;
+  }
+
+  /* Con JavaScript se ve una categoría a la vez. Sin él se ven todas, con su título */
+  .con-pestanas .pestanas {
+    display: flex;
+  }
+
+  .con-pestanas .panel {
+    margin-top: 0;
+  }
+
+  .con-pestanas .panel:not(.elegido),
+  .con-pestanas h3 {
+    display: none;
+  }
+
+  @media (max-width: 600px) {
+    .pestanas button {
+      padding: 12px 14px;
+    }
+
+    ul {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

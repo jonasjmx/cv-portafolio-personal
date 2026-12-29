@@ -96,6 +96,36 @@ const es = {
     solucion: 'Solución',
     detalles: 'Detalles',
   },
+
+  habilidades: {
+    etiqueta: 'Habilidades',
+    titulo: 'Mi stack',
+    ayuda: 'Elige una categoría.',
+    categorias: {
+      desarrollo: 'Desarrollo',
+      infraestructura: 'Infraestructura',
+      cloud: 'Cloud y redes',
+      ia: 'IA para desarrollar',
+      blandas: 'Habilidades blandas',
+    },
+  },
+
+  formacion: {
+    etiqueta: 'Formación e idiomas',
+    titulo: 'Estudios',
+    estudios: 'Formación',
+    carrera: 'Ingeniería en Tecnologías de la Información',
+    estado: 'En curso · últimos semestres',
+    idiomas: 'Idiomas',
+    espanol: 'Español',
+    ingles: 'Inglés',
+    nativo: 'Nativo',
+  },
+
+  certificados: {
+    etiqueta: 'Certificaciones',
+    titulo: 'Aprendizaje continuo',
+  },
 };
 
 export type Textos = typeof es;

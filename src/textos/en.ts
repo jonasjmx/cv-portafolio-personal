@@ -98,6 +98,36 @@ const en: Textos = {
     solucion: 'Solution',
     detalles: 'Details',
   },
+
+  habilidades: {
+    etiqueta: 'Skills',
+    titulo: 'My stack',
+    ayuda: 'Choose a category.',
+    categorias: {
+      desarrollo: 'Development',
+      infraestructura: 'Infrastructure',
+      cloud: 'Cloud and networking',
+      ia: 'AI for development',
+      blandas: 'Soft skills',
+    },
+  },
+
+  formacion: {
+    etiqueta: 'Education and languages',
+    titulo: 'Education',
+    estudios: 'Education',
+    carrera: 'Information Technology Engineering',
+    estado: 'In progress · final semesters',
+    idiomas: 'Languages',
+    espanol: 'Spanish',
+    ingles: 'English',
+    nativo: 'Native',
+  },
+
+  certificados: {
+    etiqueta: 'Certificates',
+    titulo: 'Always learning',
+  },
 };
 
 export default en;

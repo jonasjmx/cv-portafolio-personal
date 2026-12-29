@@ -1,0 +1,119 @@
+---
+import Icono from './Icono.astro';
+import { certificados } from '../datos/certificados';
+import { textos, type Idioma } from '../textos';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const t = textos[Astro.props.idioma].certificados;
+---
+
+<section class="seccion" id="certificados">
+  <div class="contenedor">
+    <p class="sobretitulo"><Icono nombre="award" />{t.etiqueta}</p>
+    <h2>{t.titulo}</h2>
+
+    <div class="rejilla-certificados">
+      {
+        certificados.map(({ emisor, icono, anio, cursos }) => (
+          <article>
+            <div class="cabecera">
+              <h3>
+                <Icono nombre={icono} />
+                {emisor}
+              </h3>
+              <span class="anio">{anio}</span>
+            </div>
+            <ul>
+              {cursos.map((curso) => (
+                <li>
+                  <Icono nombre="circle-check" />
+                  {curso}
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  h2 {
+    margin-bottom: 36px;
+  }
+
+  .rejilla-certificados {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+
+  article {
+    padding: 26px;
+    background: var(--superficie);
+    border: 1px solid var(--linea);
+    border-radius: var(--radio-tarjeta);
+  }
+
+  .cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 24px;
+    letter-spacing: 0.02em;
+  }
+
+  h3 :global(.icono) {
+    color: var(--cobre);
+    font-size: 20px;
+  }
+
+  .anio {
+    color: var(--cobre);
+    font: 600 12px var(--letra-tecnica);
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    padding: 8px 0 8px 22px;
+    border-top: 1px solid var(--linea);
+    color: var(--texto-parrafo);
+    font-size: 13.5px;
+  }
+
+  li :global(.icono) {
+    position: absolute;
+    left: 0;
+    top: 14px;
+    color: var(--cobre);
+    font-size: 12px;
+  }
+
+  @media (max-width: 900px) {
+    .rejilla-certificados {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .rejilla-certificados {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

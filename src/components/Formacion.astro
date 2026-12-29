@@ -1,0 +1,132 @@
+---
+import Icono from './Icono.astro';
+import { textos, type Idioma } from '../textos';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const t = textos[Astro.props.idioma].formacion;
+
+const idiomas = [
+  { nombre: t.espanol, nivel: t.nativo, ancho: 100 },
+  { nombre: t.ingles, nivel: 'B1', ancho: 50 },
+];
+---
+
+<section class="seccion formacion" id="formacion">
+  <div class="contenedor">
+    <p class="sobretitulo"><Icono nombre="graduation-cap" />{t.etiqueta}</p>
+    <h2>{t.titulo}</h2>
+
+    <div class="recuadros">
+      <div class="recuadro">
+        <h3><Icono nombre="building-columns" />{t.estudios}</h3>
+        <h4>{t.carrera}</h4>
+        <p class="universidad">Universidad Técnica de Ambato</p>
+        <p class="estado">{t.estado}</p>
+      </div>
+
+      <div class="recuadro">
+        <h3><Icono nombre="language" />{t.idiomas}</h3>
+        <ul>
+          {
+            idiomas.map(({ nombre, nivel, ancho }) => (
+              <li>
+                <b>{nombre}</b>
+                <span>{nivel}</span>
+                <div class="barra">
+                  <div style={`width: ${ancho}%`} />
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .formacion {
+    background: var(--fondo-alterno);
+  }
+
+  h2 {
+    margin-bottom: 36px;
+  }
+
+  .recuadros {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .recuadro {
+    padding: 28px;
+    background: var(--superficie);
+    border: 1px solid var(--linea);
+    border-radius: var(--radio-tarjeta);
+  }
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    color: var(--cobre);
+    font-size: 14px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  h4 {
+    margin-bottom: 6px;
+    font-size: 19px;
+    line-height: 1.3;
+  }
+
+  .universidad {
+    color: var(--texto-secundario);
+    font-size: 14px;
+  }
+
+  .estado {
+    margin-top: 10px;
+    color: var(--cobre);
+    font-family: var(--letra-tecnica);
+    font-size: 12px;
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    font-size: 14px;
+  }
+
+  .barra {
+    width: 100%;
+    height: 8px;
+    margin: 6px 0 16px;
+    overflow: hidden;
+    background: #2a2a30;
+    border-radius: 9px;
+  }
+
+  .barra div {
+    height: 100%;
+    background: var(--cobre);
+  }
+
+  @media (max-width: 900px) {
+    .recuadros {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
