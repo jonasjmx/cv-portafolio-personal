@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Debe ser igual al nombre del Worker en Cloudflare
+  "name": "cv-portafolio-personal",
+  "compatibility_date": "2026-12-28",
+  "assets": {
+    "directory": "./dist",
+    // Muestra src/pages/404.astro cuando una dirección no existe
+    "not_found_handling": "404-page"
+  }
+}

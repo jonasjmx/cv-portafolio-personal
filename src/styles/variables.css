@@ -1,0 +1,31 @@
+/* Valores de DISENO.md. Las secciones usan estos nombres, nunca el color directo. */
+:root {
+  /* Fondos */
+  --fondo: #0f0f11;
+  --fondo-alterno: #17171a;
+  --fondo-profundo: #0a0a0c;
+  --superficie: #1c1c20;
+  --superficie-abierta: #212126;
+  --linea: #2c2c32;
+
+  /* Textos */
+  --texto: #f1ece4;
+  --texto-parrafo: #cfc8bc;
+  --texto-secundario: #a29d94;
+
+  /* Acento */
+  --cobre: #c8844a;
+  --cobre-claro: #e0a468;
+  --arena: #e4d3bd;
+  --sobre-cobre: #1a1008;
+
+  /* Letras */
+  --letra: 'Montserrat Variable', Montserrat, system-ui, sans-serif;
+  --letra-tecnica: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Medidas */
+  --ancho: 1120px;
+  --margen: 24px;
+  --radio-boton: 99px;
+  --radio-tarjeta: 18px;
+}
