@@ -1,0 +1,346 @@
+---
+import Icono from './Icono.astro';
+import Terminal from './Terminal.astro';
+import perfil from '../assets/perfil.webp';
+import { contacto, textos, type Idioma } from '../textos';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const { idioma } = Astro.props;
+const t = textos[idioma].inicio;
+
+/** Iconos que asoman detrás de la foto: posición y giro */
+const tecnologias = [
+  { icono: 'python', x: '3%', y: '15%', giro: '-10deg' },
+  { icono: 'react', x: '60%', y: '15%', giro: '10deg' },
+  { icono: 'docker', x: '0%', y: '47%', giro: '-8deg' },
+  { icono: 'linux', x: '86%', y: '42%', giro: '8deg' },
+  { icono: 'aws', x: '30%', y: '2%', giro: '0deg' },
+  { icono: 'database', x: '10%', y: '80%', giro: '-8deg' },
+  { icono: 'cloudflare', x: '90%', y: '81%', giro: '8deg' },
+];
+---
+
+<section class="inicio" id="inicio">
+  <div class="contenedor">
+    <div class="columnas">
+      <div>
+        <span class="etiqueta">{t.rotulo}</span>
+        <h1>Jonathan <b>Manobanda</b></h1>
+        <div class="rol">
+          <span class="solo-lectores">{t.frases.join('. ')}</span>
+          <span class="visible" aria-hidden="true">{t.frases[0]}<span class="cursor"></span></span>
+        </div>
+        <p class="resumen">{t.resumen}</p>
+        <div class="acciones">
+          <a class="boton" href="#proyectos"><Icono nombre="code" />{t.verProyectos}</a>
+          <a class="boton borde" href={`mailto:${contacto.correo}`}>
+            <Icono nombre="envelope" />{t.escribeme}
+          </a>
+        </div>
+        <div class="redes">
+          <a href={contacto.github} target="_blank" rel="noopener"><Icono nombre="github" />GitHub</a>
+          <a href={contacto.linkedin} target="_blank" rel="noopener">
+            <Icono nombre="linkedin-in" />LinkedIn
+          </a>
+          <a href={`mailto:${contacto.correo}`}><Icono nombre="at" />{t.correo}</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="foto">
+          {
+            tecnologias.map(({ icono, x, y, giro }) => (
+              <span class="tecnologia" style={`--x:${x};--y:${y};--giro:${giro}`}>
+                <Icono nombre={icono} />
+              </span>
+            ))
+          }
+          <img
+            src={perfil.src}
+            width={perfil.width}
+            height={perfil.height}
+            alt={t.foto}
+            fetchpriority="high"
+          />
+          <span class="pie-foto"><b>&gt;</b> Full Stack &amp; Linux</span>
+        </div>
+        <Terminal idioma={idioma} />
+      </div>
+    </div>
+
+    <div class="cifras">
+      {
+        t.cifras.map(([cifra, detalle]) => (
+          <div class="cifra">
+            <b>{cifra}</b>
+            <span>{detalle}</span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .inicio {
+    position: relative;
+    padding: 150px 0 80px;
+    overflow-x: clip;
+  }
+
+  /* Cuadrícula del fondo */
+  .inicio::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--linea) 1px, transparent 1px),
+      linear-gradient(90deg, var(--linea) 1px, transparent 1px);
+    background-size: 56px 56px;
+    opacity: 0.28;
+    mask-image: radial-gradient(ellipse at 70% 30%, #000, transparent 70%);
+  }
+
+  .columnas {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: center;
+    gap: 48px;
+  }
+
+  /* Texto */
+  .rol {
+    min-height: 30px;
+    margin: 24px 0 8px;
+    color: var(--arena);
+    font-family: var(--letra-tecnica);
+    font-size: 18px;
+  }
+
+  .rol .visible {
+    display: inline-block;
+    min-height: 30px;
+    white-space: nowrap;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 9px;
+    height: 1.1em;
+    background: var(--cobre);
+    vertical-align: -3px;
+  }
+
+  .resumen {
+    max-width: 520px;
+    margin-bottom: 30px;
+    color: var(--texto-secundario);
+  }
+
+  .redes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    max-width: 540px;
+    margin-top: 16px;
+  }
+
+  .redes a {
+    flex: 1 1 150px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 11px 20px;
+    border: 1px solid var(--linea);
+    border-radius: var(--radio-boton);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition:
+      background 0.25s,
+      color 0.25s,
+      border-color 0.25s;
+  }
+
+  .redes :global(.icono) {
+    color: var(--cobre-claro);
+    font-size: 16px;
+  }
+
+  .redes a:hover {
+    background: var(--cobre);
+    border-color: var(--cobre);
+    color: var(--sobre-cobre);
+  }
+
+  .redes a:hover :global(.icono) {
+    color: inherit;
+  }
+
+  /* Foto con los iconos detrás */
+  .foto {
+    position: relative;
+    height: 430px;
+    aspect-ratio: 278 / 508;
+    margin: 0 auto;
+  }
+
+  .foto::before {
+    content: '';
+    position: absolute;
+    inset: 6% -34% 0;
+    z-index: 0;
+    background: radial-gradient(closest-side, rgb(200 132 74 / 0.24), transparent);
+    pointer-events: none;
+  }
+
+  .foto img {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 1px rgb(228 211 189 / 0.45));
+  }
+
+  .pie-foto {
+    position: absolute;
+    left: 50%;
+    bottom: 16px;
+    z-index: 4;
+    transform: translateX(-50%);
+    padding: 6px 12px;
+    background: var(--fondo);
+    border: 1px solid var(--linea);
+    border-radius: 8px;
+    font: 600 12px var(--letra-tecnica);
+    white-space: nowrap;
+  }
+
+  .pie-foto b {
+    color: var(--cobre);
+  }
+
+  .tecnologia {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin: -28px 0 0 -28px;
+    transform: rotate(var(--giro));
+    background: var(--superficie);
+    border: 1px solid var(--borde-icono);
+    border-radius: 16px;
+    color: var(--cobre-claro);
+    font-size: 25px;
+    opacity: 0.85;
+    pointer-events: none;
+  }
+
+  /* Cifras */
+  .cifras {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-top: 64px;
+  }
+
+  .cifra {
+    padding: 22px;
+    background: var(--superficie);
+    border: 1px solid var(--linea);
+    border-radius: 16px;
+    text-align: center;
+    transition:
+      background 0.3s,
+      border-color 0.3s;
+  }
+
+  .cifra b {
+    display: block;
+    color: var(--cobre-claro);
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .cifra span {
+    color: var(--texto-secundario);
+    font-size: 13px;
+  }
+
+  .cifra b,
+  .cifra span {
+    transition: color 0.3s;
+  }
+
+  .cifra:hover {
+    background: var(--cobre-claro);
+    border-color: var(--cobre-claro);
+  }
+
+  .cifra:hover b,
+  .cifra:hover span {
+    color: var(--sobre-cobre);
+  }
+
+  @media (max-width: 900px) {
+    .columnas {
+      grid-template-columns: 1fr;
+    }
+
+    .cifras {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .inicio {
+      padding-top: 120px;
+    }
+
+    .foto {
+      height: 370px;
+      margin-top: 40px;
+    }
+
+    .tecnologia {
+      width: 48px;
+      height: 48px;
+      margin: -24px 0 0 -24px;
+      font-size: 21px;
+    }
+
+    .cifra {
+      padding: 20px 10px;
+    }
+
+    .cifra b {
+      font-size: 32px;
+    }
+  }
+
+  @media (max-width: 350px) {
+    .columnas {
+      gap: 32px;
+    }
+
+    .rol {
+      font-size: 16px;
+    }
+  }
+</style>

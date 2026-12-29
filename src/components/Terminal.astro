@@ -1,0 +1,263 @@
+---
+import { textos, type Idioma } from '../textos';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const t = textos[Astro.props.idioma].terminal;
+
+/** Tipo de cada línea: comando, correcto, aviso o apagado */
+type Linea = ['comando' | 'correcto' | 'aviso' | 'apagado', string];
+interface Consola {
+  id: string;
+  boton: string;
+  ayuda: string;
+  titulo: string;
+  lineas: Linea[];
+}
+
+const consolas: Consola[] = [
+  {
+    id: 'bash',
+    boton: t.bash,
+    ayuda: 'Bash · Linux',
+    titulo: 'jonathan@ambato: ~',
+    lineas: [
+      ['comando', '$ systemctl status centinela'],
+      ['correcto', t.activo],
+      ['apagado', t.modulos],
+      ['comando', '$ centinela analizar --ia'],
+      ['aviso', t.aviso],
+      ['correcto', t.bloqueo],
+      ['apagado', t.sugerencia],
+      ['comando', '$ oscap xccdf eval'],
+      ['correcto', t.auditoria],
+      ['comando', '$ _'],
+    ],
+  },
+  {
+    id: 'git',
+    boton: t.git,
+    ayuda: 'Git',
+    titulo: 'git · ~/rastreo-entregas (main)',
+    lineas: [
+      ['comando', '$ git switch -c api-entregas'],
+      ['correcto', t.rama],
+      ['comando', '$ git add app/ api/ etl/'],
+      ['comando', t.commit],
+      ['apagado', 'Flutter · FastAPI · SQL Server'],
+      ['comando', '$ git switch main'],
+      ['comando', '$ git merge api-entregas'],
+      ['correcto', t.fusion],
+      ['correcto', '↑ git push: main → origin/main'],
+      ['comando', '$ _'],
+    ],
+  },
+  {
+    id: 'ps',
+    boton: t.ps,
+    ayuda: 'PowerShell',
+    titulo: 'PowerShell · C:\\centros-medicos',
+    lineas: [
+      ['comando', 'PS> Get-Service MySQL80'],
+      ['correcto', 'Running  MySQL80'],
+      ['comando', 'PS> tnc localhost -Port 3306'],
+      ['correcto', 'TcpTestSucceeded : True'],
+      ['comando', 'PS> Compress-Archive .\\datos copia.zip'],
+      ['comando', 'PS> dotnet build'],
+      ['correcto', t.compilacion],
+      ['comando', 'PS> dotnet run'],
+      ['aviso', 'Now listening on: http://localhost:5000'],
+      ['apagado', 'Hosting environment: Development'],
+    ],
+  },
+];
+---
+
+<div class="terminal" data-consola="bash">
+  <div class="barra">
+    <div class="puntos" role="group" aria-label={t.elegir}>
+      {
+        consolas.map(({ id, boton, ayuda }, n) => (
+          <button
+            type="button"
+            data-abrir={id}
+            title={ayuda}
+            aria-label={boton}
+            aria-pressed={n === 0 ? 'true' : 'false'}
+          />
+        ))
+      }
+    </div>
+    {
+      consolas.map(({ id, titulo }, n) => (
+        <span class="titulo" data-de={id} hidden={n > 0}>
+          {titulo}
+        </span>
+      ))
+    }
+  </div>
+  {
+    consolas.map(({ id, lineas }, n) => (
+      <div class="cuerpo" data-de={id} hidden={n > 0}>
+        {lineas.map(([tipo, texto]) => (
+          <div class={tipo}>{texto}</div>
+        ))}
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  // Cada punto de la barra muestra su consola.
+  const terminal = document.querySelector<HTMLElement>('.terminal');
+  const botones = terminal?.querySelectorAll<HTMLButtonElement>('[data-abrir]');
+
+  botones?.forEach((boton) =>
+    boton.addEventListener('click', () => {
+      const elegida = boton.dataset.abrir;
+      terminal!.dataset.consola = elegida;
+      botones.forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
+      terminal!.querySelectorAll<HTMLElement>('[data-de]').forEach((parte) => {
+        parte.hidden = parte.dataset.de !== elegida;
+      });
+    }),
+  );
+</script>
+
+<style>
+  /* Cada consola tiene sus propios colores (DISENO.md, sección 1) */
+  .terminal {
+    --comando: #e0a468;
+    --correcto: #8fc58f;
+    --aviso: #e0a468;
+    --apagado: #8a857c;
+    overflow: hidden;
+    background: var(--fondo-profundo);
+    border: 1px solid var(--linea);
+    border-radius: 14px;
+    box-shadow: 0 30px 60px -30px #000;
+  }
+
+  .terminal[data-consola='git'] {
+    --comando: #c3a1f7;
+    --correcto: #f0a3c6;
+    --aviso: #f3cf7a;
+    --apagado: #857d99;
+    background: #0e0a14;
+    border-color: #3a2d52;
+  }
+
+  .terminal[data-consola='ps'] {
+    --comando: #6cb6ff;
+    --correcto: #8fe3e8;
+    --aviso: #f3d675;
+    --apagado: #6d7f96;
+    background: #080e1a;
+    border-color: #1f3a5c;
+  }
+
+  .barra {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 12px 16px;
+    background: var(--fondo-alterno);
+    border-bottom: 1px solid var(--linea);
+    color: var(--texto-secundario);
+    font-size: 12px;
+  }
+
+  .titulo {
+    font-family: var(--letra-tecnica);
+  }
+
+  .puntos {
+    display: flex;
+    margin: -6px 0 -6px -7px;
+  }
+
+  .puntos button {
+    display: grid;
+    place-items: center;
+    width: 25px;
+    height: 25px;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .puntos button::before {
+    content: '';
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--punto);
+    opacity: 0.45;
+    transition:
+      opacity 0.25s,
+      transform 0.25s,
+      box-shadow 0.25s;
+  }
+
+  .puntos button:hover::before {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+
+  .puntos button[aria-pressed='true']::before {
+    opacity: 1;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--punto) 28%, transparent);
+  }
+
+  .puntos button:focus-visible {
+    outline: 2px solid var(--punto);
+    outline-offset: -2px;
+    border-radius: 50%;
+  }
+
+  [data-abrir='bash'] {
+    --punto: #c8844a;
+  }
+
+  [data-abrir='git'] {
+    --punto: #b48cf2;
+  }
+
+  [data-abrir='ps'] {
+    --punto: #4fa3f7;
+  }
+
+  .cuerpo {
+    min-height: 284px;
+    padding: 18px 20px;
+    font-family: var(--letra-tecnica);
+    font-size: 13px;
+    line-height: 1.9;
+  }
+
+  .comando {
+    color: var(--comando);
+  }
+
+  .correcto {
+    color: var(--correcto);
+  }
+
+  .aviso {
+    color: var(--aviso);
+  }
+
+  .apagado {
+    color: var(--apagado);
+  }
+
+  @media (max-width: 600px) {
+    .cuerpo {
+      padding: 16px 14px;
+      font-size: 11.5px;
+    }
+  }
+</style>

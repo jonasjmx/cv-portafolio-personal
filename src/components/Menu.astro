@@ -1,0 +1,241 @@
+---
+import DescargaCv from './DescargaCv.astro';
+import Icono from './Icono.astro';
+import foto from '../assets/foto-menu.jpg';
+import { rutas, textos, type Idioma } from '../textos';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const { idioma } = Astro.props;
+const t = textos[idioma].menu;
+
+const secciones = [
+  { id: 'proyectos', icono: 'folder-open', nombre: t.proyectos },
+  { id: 'habilidades', icono: 'microchip', nombre: t.habilidades },
+  { id: 'formacion', icono: 'graduation-cap', nombre: t.formacion },
+  { id: 'certificados', icono: 'award', nombre: t.certificados },
+  { id: 'contacto', icono: 'paper-plane', nombre: t.contacto },
+];
+
+const idiomas = [
+  { codigo: 'es', nombre: 'Español' },
+  { codigo: 'en', nombre: 'English' },
+] as const;
+---
+
+<nav class="menu" aria-label={t.nombre}>
+  <a href="#inicio" class="logo">
+    <span class="avatar">
+      <img src={foto.src} width={foto.width} height={foto.height} alt="Jonathan Manobanda" />
+    </span>
+    <span class="marca">JONASJM</span>
+  </a>
+
+  <div class="secciones">
+    {
+      secciones.map(({ id, icono, nombre }) => (
+        <a href={`#${id}`} title={nombre} aria-label={nombre}>
+          <Icono nombre={icono} />
+        </a>
+      ))
+    }
+  </div>
+
+  <div class="derecha">
+    <div class="idiomas" role="group" aria-label="Idioma / Language">
+      {
+        idiomas.map(({ codigo, nombre }) => (
+          <a
+            href={rutas[codigo]}
+            lang={codigo}
+            hreflang={codigo}
+            aria-label={nombre}
+            aria-current={codigo === idioma ? 'true' : undefined}
+          >
+            {codigo.toUpperCase()}
+          </a>
+        ))
+      }
+    </div>
+    <DescargaCv idioma={idioma} />
+  </div>
+</nav>
+
+<script>
+  // Al cambiar de idioma, la persona sigue en la sección que estaba leyendo.
+  // Sin JavaScript, el enlace abre el otro idioma desde el inicio.
+  const enlaces = document.querySelectorAll<HTMLAnchorElement>('.idiomas a');
+
+  enlaces.forEach((enlace) =>
+    enlace.addEventListener('click', () => {
+      let actual = '';
+      document.querySelectorAll('main section[id]').forEach((seccion) => {
+        if (seccion.getBoundingClientRect().top < window.innerHeight * 0.4) actual = seccion.id;
+      });
+      enlace.hash = actual === 'inicio' ? '' : actual;
+    }),
+  );
+</script>
+
+<style>
+  .menu {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+    width: min(var(--ancho), calc(100% - 24px));
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 8px;
+    background: rgb(15 15 17 / 0.94);
+    border: 1.5px solid var(--cobre);
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+  }
+
+  .logo {
+    justify-self: start;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-left: 4px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  .avatar {
+    position: relative;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    overflow: hidden;
+    background: #fff;
+    border: 2px solid var(--cobre);
+    border-radius: 50%;
+  }
+
+  .avatar img {
+    position: absolute;
+    left: -67%;
+    top: -16%;
+    width: 280%;
+    max-width: none;
+    height: auto;
+  }
+
+  .secciones {
+    display: flex;
+    justify-content: center;
+    gap: 26px;
+  }
+
+  .secciones a {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    color: var(--texto-secundario);
+    font-size: 16px;
+    transition:
+      background 0.25s,
+      color 0.25s;
+  }
+
+  /* Área táctil más alta que el círculo */
+  .secciones a::after {
+    content: '';
+    position: absolute;
+    inset: -7px 0;
+  }
+
+  .secciones a:hover {
+    background: var(--fondo-tecnologia);
+    color: var(--texto);
+  }
+
+  .derecha {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .idiomas {
+    display: flex;
+  }
+
+  .idiomas a {
+    display: grid;
+    place-items: center;
+    min-width: 34px;
+    height: 40px;
+    border-radius: var(--radio-boton);
+    color: var(--texto-secundario);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    transition: color 0.25s;
+  }
+
+  .idiomas a:hover {
+    color: var(--texto);
+  }
+
+  .idiomas a[aria-current] {
+    color: var(--cobre-claro);
+  }
+
+  @media (max-width: 900px) {
+    .secciones {
+      gap: 12px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .menu {
+      gap: 6px;
+    }
+
+    .logo {
+      gap: 0;
+    }
+
+    /* El nombre se oculta a la vista, pero no a los lectores de pantalla */
+    .marca {
+      font-size: 0;
+      letter-spacing: 0;
+    }
+
+    .secciones {
+      gap: 0;
+    }
+
+    .secciones a {
+      width: 31px;
+      height: 31px;
+      font-size: 13px;
+    }
+
+    .derecha {
+      gap: 0;
+    }
+
+    /* Un solo botón: el del otro idioma */
+    .idiomas a {
+      min-width: 36px;
+      height: 44px;
+    }
+
+    .idiomas a[aria-current] {
+      display: none;
+    }
+  }
+</style>
