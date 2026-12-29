@@ -3,6 +3,10 @@
   // Debe ser igual al nombre del Worker en Cloudflare
   "name": "cv-portafolio-personal",
   "compatibility_date": "2026-12-28",
+  // Apaga la dirección workers.dev de producción: la página vive en jonasjm.dev
+  "workers_dev": false,
+  // Mantiene una dirección de prueba para cada rama
+  "preview_urls": true,
   "assets": {
     "directory": "./dist",
     // Muestra src/pages/404.astro cuando una dirección no existe
