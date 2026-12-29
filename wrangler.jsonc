@@ -21,8 +21,8 @@
   // Aquí van solo datos públicos. La clave secreta de Turnstile nunca se escribe en este archivo.
   "previews": {
     // Guía, parte 2, paso 4: quita las dos barras del inicio de estas dos líneas y pega tus datos
-    // "kv_namespaces": [{ "binding": "CV", "id": "PEGA_AQUI_EL_ID_DE_KV" }],
-    // "vars": { "TURNSTILE_SITIO": "PEGA_AQUI_LA_CLAVE_PUBLICA" },
+    "kv_namespaces": [{ "binding": "CV", "id": "9e42031102484d3485abcf54de1623ff" }],
+    "vars": { "TURNSTILE_SITIO": "0x4AAAAAAHIeiTz-FsKjSde8" },
 
     // Guía, parte 2, paso 6: 5 descargas por minuto para cada visitante
     // "ratelimits": [{ "name": "LIMITE_CV", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
