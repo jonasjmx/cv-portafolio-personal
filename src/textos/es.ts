@@ -126,6 +126,26 @@ const es = {
     etiqueta: 'Certificaciones',
     titulo: 'Aprendizaje continuo',
   },
+
+  contacto: {
+    etiqueta: 'Contacto',
+    titulo: 'Hablemos',
+    ayuda: 'Escanea un código o toca un dato para copiarlo.',
+    qrGithub: 'Código QR de mi GitHub',
+    qrLinkedin: 'Código QR de mi LinkedIn',
+    datos: 'Datos',
+    copiar: 'Copiar',
+    copiado: '¡Copiado!',
+    enviar: 'Enviar correo',
+  },
+
+  pie: {
+    nombre: 'Soy Jonathan M.',
+    rol: 'Desarrollador Full Stack & TI',
+    frase: '“Duck Debugging > Confabular”',
+    informacion: 'Información',
+    introduccion: 'Introducción',
+  },
 };
 
 export type Textos = typeof es;

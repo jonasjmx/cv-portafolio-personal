@@ -3,6 +3,10 @@ orden: 2
 icono: truck-fast
 filtros: [web, cloud]
 imagen: ../../assets/proyectos/rastreo.webp
+credito:
+  es: © colaboradores de OpenStreetMap
+  en: © OpenStreetMap contributors
+  enlace: https://www.openstreetmap.org/copyright
 stack:
   - Flutter
   - FastAPI

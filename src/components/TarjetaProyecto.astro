@@ -9,7 +9,7 @@ interface Props {
 }
 
 const { proyecto, idioma } = Astro.props;
-const { icono, filtros, imagen, cifra, stack } = proyecto.data;
+const { icono, filtros, imagen, credito, cifra, stack } = proyecto.data;
 const p = proyecto.data[idioma];
 const t = textos[idioma].proyectos;
 
@@ -41,6 +41,13 @@ const idDetalle = `detalle-${proyecto.id}`;
               alt={p.descripcionImagen}
               loading="lazy"
             />
+          )
+        }
+        {
+          credito && (
+            <a class="credito" href={credito.enlace} target="_blank" rel="noopener">
+              {credito[idioma]}
+            </a>
           )
         }
         {
@@ -165,6 +172,19 @@ const idDetalle = `detalle-${proyecto.id}`;
     background: var(--fondo);
     border: 1px solid var(--linea);
     border-radius: 12px;
+  }
+
+  .credito {
+    display: block;
+    width: fit-content;
+    margin-top: 6px;
+    color: var(--texto-secundario);
+    font-size: 12px;
+    text-decoration: underline;
+  }
+
+  .credito:hover {
+    color: var(--texto);
   }
 
   .detalle .tecnologias {

@@ -8,6 +8,8 @@ import Proyectos from './Proyectos.astro';
 import Habilidades from './Habilidades.astro';
 import Formacion from './Formacion.astro';
 import Certificados from './Certificados.astro';
+import Contacto from './Contacto.astro';
+import Pie from './Pie.astro';
 import { textos, type Idioma } from '../textos';
 
 interface Props {
@@ -29,7 +31,9 @@ const t = textos[idioma];
     <Habilidades idioma={idioma} />
     <Formacion idioma={idioma} />
     <Certificados idioma={idioma} />
+    <Contacto idioma={idioma} />
   </main>
+  <Pie idioma={idioma} />
 </Base>
 
 <script>

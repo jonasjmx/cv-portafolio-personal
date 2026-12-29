@@ -51,7 +51,7 @@ const idiomas = [
             href={rutas[codigo]}
             lang={codigo}
             hreflang={codigo}
-            aria-label={nombre}
+            aria-label={`${codigo.toUpperCase()}, ${nombre}`}
             aria-current={codigo === idioma ? 'true' : undefined}
           >
             {codigo.toUpperCase()}
@@ -64,16 +64,35 @@ const idiomas = [
 </nav>
 
 <script>
-  // Al cambiar de idioma, la persona sigue en la sección que estaba leyendo.
-  // Sin JavaScript, el enlace abre el otro idioma desde el inicio.
-  const enlaces = document.querySelectorAll<HTMLAnchorElement>('.idiomas a');
+  const secciones = [...document.querySelectorAll<HTMLElement>('main section[id]')];
+  const iconos = document.querySelectorAll<HTMLAnchorElement>('.secciones a');
+  const idiomas = document.querySelectorAll<HTMLAnchorElement>('.idiomas a');
 
-  enlaces.forEach((enlace) =>
+  function seccionActual(): string {
+    // Al final de la página, la última sección puede no llegar tan arriba
+    const alFinal = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    if (alFinal && scrollY > 0) return secciones.at(-1)!.id;
+    return secciones.findLast((s) => s.getBoundingClientRect().top < innerHeight * 0.4)?.id ?? '';
+  }
+
+  // El icono de la sección que se está leyendo queda en cobre
+  function marcar() {
+    const actual = seccionActual();
+    iconos.forEach((icono) => {
+      if (icono.hash === `#${actual}`) icono.setAttribute('aria-current', 'true');
+      else icono.removeAttribute('aria-current');
+    });
+  }
+
+  marcar();
+  addEventListener('scroll', marcar, { passive: true });
+  addEventListener('resize', marcar);
+
+  // Al cambiar de idioma, la persona sigue en la misma sección.
+  // Sin JavaScript, el enlace abre el otro idioma desde el inicio.
+  idiomas.forEach((enlace) =>
     enlace.addEventListener('click', () => {
-      let actual = '';
-      document.querySelectorAll('main section[id]').forEach((seccion) => {
-        if (seccion.getBoundingClientRect().top < window.innerHeight * 0.4) actual = seccion.id;
-      });
+      const actual = seccionActual();
       enlace.hash = actual === 'inicio' ? '' : actual;
     }),
   );
@@ -159,6 +178,11 @@ const idiomas = [
   .secciones a:hover {
     background: var(--fondo-tecnologia);
     color: var(--texto);
+  }
+
+  .secciones a[aria-current] {
+    background: var(--cobre);
+    color: var(--sobre-cobre);
   }
 
   .derecha {

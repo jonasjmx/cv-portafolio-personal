@@ -17,7 +17,12 @@
     "not_found_handling": "404-page"
   },
 
-  // Variables de entorno para el Worker.
+  // Descarga del CV en jonasjm.dev
+  "kv_namespaces": [{ "binding": "CV", "id": "9e42031102484d3485abcf54de1623ff" }],
+  "vars": { "TURNSTILE_SITIO": "0x4AAAAAAHIeiTz-FsKjSde8" },
+  "ratelimits": [{ "name": "LIMITE_CV", "namespace_id": "1001", "simple": { "limit": 3, "period": 60 } }],
+
+  // Lo mismo para las vistas previas.
   "previews": {
     "kv_namespaces": [{ "binding": "CV", "id": "9e42031102484d3485abcf54de1623ff" }],
     "vars": { "TURNSTILE_SITIO": "0x4AAAAAAHIeiTz-FsKjSde8" },

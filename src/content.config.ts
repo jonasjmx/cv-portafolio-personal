@@ -21,6 +21,7 @@ const proyectos = defineCollection({
         icono: z.string(),
         filtros: z.array(z.enum(['ia', 'web', 'infra', 'cloud', 'seg'])).min(1),
         imagen: image().optional(),
+        credito: z.strictObject({ es: z.string(), en: z.string(), enlace: z.url() }).optional(),
         cifra: z.string().optional(),
         stack: z.array(z.union([z.string(), z.strictObject({ es: z.string(), en: z.string() })])),
         es: textos,

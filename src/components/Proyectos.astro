@@ -114,12 +114,13 @@ const filtros = [
     boton.addEventListener('focus', () => {
       if (boton.matches(':focus-visible')) asomar(celda, true);
     });
-    boton.addEventListener('blur', () => {
-      if (!tarjeta.matches(':hover')) asomar(celda, false);
+    tarjeta.addEventListener('focusout', (e) => {
+      if (tarjeta.contains(e.relatedTarget as Node | null) || tarjeta.matches(':hover')) return;
+      asomar(celda, false);
     });
-    tarjeta.addEventListener('click', () => {
-      // Seleccionar texto para copiarlo no abre ni cierra la tarjeta
-      if (String(getSelection())) return;
+    tarjeta.addEventListener('click', (e) => {
+      // Abrir un enlace o seleccionar texto no abre ni cierra la tarjeta
+      if ((e.target as Element).closest('a') || String(getSelection())) return;
       clearTimeout(espera);
       fijar(celda, !fijadas.has(celda));
     });

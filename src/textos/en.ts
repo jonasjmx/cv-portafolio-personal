@@ -128,6 +128,26 @@ const en: Textos = {
     etiqueta: 'Certificates',
     titulo: 'Always learning',
   },
+
+  contacto: {
+    etiqueta: 'Contact',
+    titulo: "Let's talk",
+    ayuda: 'Scan a code, or tap a detail to copy it.',
+    qrGithub: 'QR code for my GitHub',
+    qrLinkedin: 'QR code for my LinkedIn',
+    datos: 'Contact details',
+    copiar: 'Copy',
+    copiado: 'Copied!',
+    enviar: 'Send email',
+  },
+
+  pie: {
+    nombre: "I'm Jonathan M.",
+    rol: 'Full Stack & IT Developer',
+    frase: '“Duck Debugging > Confabulating”',
+    informacion: 'Information',
+    introduccion: 'Introduction',
+  },
 };
 
 export default en;
