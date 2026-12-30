@@ -25,11 +25,11 @@ const filtros = [
 
 <section class="seccion proyectos" id="proyectos">
   <div class="contenedor">
-    <p class="sobretitulo"><Icono nombre="terminal" />{t.etiqueta}</p>
-    <h2>{t.titulo}</h2>
-    <p class="ayuda">{t.ayuda}</p>
+    <p class="sobretitulo aparece"><Icono nombre="terminal" /><span class="escribe">{t.etiqueta}</span></p>
+    <h2 class="aparece"><span class="escribe">{t.titulo}</span></h2>
+    <p class="ayuda aparece">{t.ayuda}</p>
 
-    <div class="filtros" role="group" aria-label={t.filtrar}>
+    <div class="filtros aparece" role="group" aria-label={t.filtrar}>
       {
         filtros.map(({ id, icono }) => (
           <button type="button" data-filtro={id} aria-pressed={id === 'todos' ? 'true' : 'false'}>
@@ -50,30 +50,62 @@ const filtros = [
 </section>
 
 <script>
+  import { quieto } from '../scripts/movimiento';
+
   const ESPERA_RATON = 120;
+  const DESPLIEGUE = 450;
 
   const rejilla = document.querySelector<HTMLElement>('.rejilla')!;
   const celdas = [...rejilla.querySelectorAll<HTMLElement>('.celda')];
   const filtros = [...document.querySelectorAll<HTMLButtonElement>('[data-filtro]')];
   const fijadas = new Set<HTMLElement>();
+  const finales = new Map<HTMLElement, number>();
 
   function abrir(celda: HTMLElement, abierta: boolean) {
     celda.querySelector('.tarjeta')!.classList.toggle('abierta', abierta);
     celda.querySelector('.abrir')!.setAttribute('aria-expanded', String(abierta));
   }
 
+  // Deja la tarjeta en su sitio cuando termina de plegarse o desplegarse
+  function asentar(celda: HTMLElement) {
+    clearTimeout(finales.get(celda));
+    celda.classList.remove('asomada', 'creciendo');
+    celda.style.height = '';
+  }
+
+  function asentarDespues(celda: HTMLElement) {
+    clearTimeout(finales.get(celda));
+    finales.set(celda, window.setTimeout(() => asentar(celda), quieto ? 0 : DESPLIEGUE + 10));
+  }
+
+  // Asomada, la tarjeta flota: su celda crece hasta alcanzarla y lo de abajo baja con ella
+  function crecer(celda: HTMLElement) {
+    const tarjeta = celda.querySelector<HTMLElement>('.tarjeta')!;
+    const detalle = tarjeta.querySelector<HTMLElement>('.detalle')!;
+    const alto = tarjeta.offsetHeight - detalle.offsetHeight + detalle.firstElementChild!.scrollHeight;
+    celda.style.height = `${celda.offsetHeight}px`;
+    void celda.offsetWidth;
+    celda.classList.add('creciendo');
+    celda.style.height = `${alto}px`;
+    asentarDespues(celda);
+  }
+
   // Fijada: queda abierta y ocupa su sitio
   function fijar(celda: HTMLElement, fija: boolean) {
     if (fija) fijadas.add(celda);
     else fijadas.delete(celda);
-    celda.classList.remove('asomada');
+    if (fija && !quieto && celda.classList.contains('asomada')) crecer(celda);
+    else asentar(celda);
     abrir(celda, fija);
   }
 
   // Asomada: abierta por encima de lo de abajo mientras el ratón o el foco estén en ella
   function asomar(celda: HTMLElement, asomada: boolean) {
     if (fijadas.has(celda)) return;
-    celda.classList.toggle('asomada', asomada);
+    if (asomada) {
+      clearTimeout(finales.get(celda));
+      celda.classList.add('asomada');
+    } else asentarDespues(celda);
     abrir(celda, asomada);
   }
 

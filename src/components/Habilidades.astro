@@ -13,9 +13,9 @@ const t = textos[idioma].habilidades;
 
 <section class="seccion" id="habilidades">
   <div class="contenedor">
-    <p class="sobretitulo"><Icono nombre="microchip" />{t.etiqueta}</p>
-    <h2>{t.titulo}</h2>
-    <p class="ayuda">{t.ayuda}</p>
+    <p class="sobretitulo aparece"><Icono nombre="microchip" /><span class="escribe">{t.etiqueta}</span></p>
+    <h2 class="aparece"><span class="escribe">{t.titulo}</span></h2>
+    <p class="ayuda aparece">{t.ayuda}</p>
     <script is:inline>
       document.getElementById('habilidades').classList.add('con-pestanas');
     </script>
@@ -49,8 +49,8 @@ const t = textos[idioma].habilidades;
         >
           <h3>{t.categorias[id]}</h3>
           <ul>
-            {lista.map(({ nombre, icono }) => (
-              <li>
+            {lista.map(({ nombre, icono }, orden) => (
+              <li style={`--orden: ${orden}`}>
                 <Icono nombre={icono} />
                 <span>{typeof nombre === 'string' ? nombre : nombre[idioma]}</span>
               </li>
@@ -190,6 +190,18 @@ const t = textos[idioma].habilidades;
 
   .con-pestanas .panel {
     margin-top: 0;
+  }
+
+  /* Al elegir una categoría, sus cuadros entran uno tras otro */
+  .con-pestanas li {
+    animation: entrar 0.4s calc(var(--orden) * 60ms) both;
+  }
+
+  @keyframes entrar {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
   }
 
   .con-pestanas .panel:not(.elegido),

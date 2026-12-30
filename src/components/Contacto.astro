@@ -20,11 +20,11 @@ const datos = [contacto.correo, 'jonasjm.dev', 'Ambato, Ecuador'];
 
 <section class="seccion contacto" id="contacto">
   <div class="contenedor">
-    <p class="sobretitulo"><Icono nombre="paper-plane" />{t.etiqueta}</p>
-    <h2>{t.titulo}</h2>
-    <p class="ayuda">{t.ayuda}</p>
+    <p class="sobretitulo aparece"><Icono nombre="paper-plane" /><span class="escribe">{t.etiqueta}</span></p>
+    <h2 class="aparece"><span class="escribe">{t.titulo}</span></h2>
+    <p class="ayuda aparece">{t.ayuda}</p>
 
-    <div class="recuadros">
+    <div class="recuadros aparece">
       {
         redes.map(({ nombre, icono, qr, alt, enlace, texto }) => (
           <div class="recuadro">

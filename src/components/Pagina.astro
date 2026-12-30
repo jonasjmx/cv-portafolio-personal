@@ -37,6 +37,8 @@ const t = textos[idioma];
 </Base>
 
 <script>
+  import '../scripts/apariciones';
+
   // Las imágenes no se guardan con clic derecho ni se arrastran. El texto queda libre.
   for (const evento of ['contextmenu', 'dragstart']) {
     document.addEventListener(evento, (e) => {

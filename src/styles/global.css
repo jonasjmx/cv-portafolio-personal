@@ -113,6 +113,50 @@ h2 {
   color: var(--texto-secundario);
 }
 
+/* Aparición de los bloques y títulos que se escriben (src/scripts/apariciones.ts).
+   Solo en pantalla: al imprimir, todo sale completo */
+.cursor-titulo {
+  display: none;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .aparece {
+    transition:
+      opacity 0.7s,
+      transform 0.7s;
+  }
+
+  .aparece.oculto {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  .falta {
+    opacity: 0;
+  }
+
+  /* Fuera del texto, para que no parta las palabras */
+  .escribiendo .cursor-titulo {
+    display: inline-block;
+    position: absolute;
+    width: max(0.12em, 3px);
+    height: 0.95em;
+    margin-top: 0.08em;
+    background: var(--cobre);
+    animation: parpadeo 1s steps(2) infinite;
+  }
+
+  .sobretitulo .cursor-titulo {
+    margin-top: 0.33em;
+  }
+}
+
+@keyframes parpadeo {
+  50% {
+    opacity: 0;
+  }
+}
+
 /* Página 404, con la cuadrícula del diseño */
 .portada {
   position: relative;
