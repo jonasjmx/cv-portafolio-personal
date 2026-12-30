@@ -7,7 +7,10 @@
 
 html {
   color-scheme: dark;
-  scrollbar-color: #3a3a42 var(--fondo);
+  scrollbar-color: var(--borde-icono) var(--fondo);
+  /* Los enlaces del menú bajan con suavidad y dejan sitio al header */
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
 }
 
 body {
@@ -35,7 +38,82 @@ a {
   padding: 0 var(--margen);
 }
 
-/* Pantalla de inicio con la cuadrícula del diseño */
+/* En celular, mantener pulsada una imagen no abre el menú para guardarla */
+img {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* Iconos de src/iconos: miden lo mismo que el texto */
+.icono {
+  flex: none;
+  display: block;
+  width: auto;
+  height: 1em;
+}
+
+/* Texto que solo leen los lectores de pantalla */
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Aparece al pulsar Tab por primera vez */
+.saltar {
+  position: fixed;
+  left: 16px;
+  top: -80px;
+  z-index: 99;
+  padding: 12px 18px;
+  background: var(--cobre);
+  border-radius: 12px;
+  color: var(--sobre-cobre);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.saltar:focus {
+  top: 16px;
+}
+
+/* Secciones: espacio, etiqueta en cobre y título */
+.seccion {
+  padding: 96px 0;
+}
+
+.sobretitulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  color: var(--cobre);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+h2 {
+  margin-bottom: 12px;
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+/* Frase de ayuda debajo del título */
+.ayuda {
+  max-width: 640px;
+  margin-bottom: 40px;
+  color: var(--texto-secundario);
+}
+
+/* Página 404, con la cuadrícula del diseño */
 .portada {
   position: relative;
   min-height: 100svh;
@@ -108,15 +186,20 @@ h1 b {
 .boton {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   background: var(--cobre);
   color: var(--sobre-cobre);
-  border: 1px solid var(--cobre);
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  line-height: inherit;
   border-radius: var(--radio-boton);
   padding: 11px 20px;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+  white-space: nowrap;
   transition:
     background 0.25s,
     color 0.25s,
@@ -125,18 +208,27 @@ h1 b {
 
 .boton:hover {
   background: var(--cobre-claro);
-  border-color: var(--cobre-claro);
 }
 
 .boton.borde {
   background: transparent;
   color: var(--texto);
-  border-color: var(--linea);
+  border: 1px solid var(--linea);
 }
 
 .boton.borde:hover {
   color: var(--cobre-claro);
   border-color: var(--cobre);
+}
+
+@media (max-width: 600px) {
+  html {
+    scrollbar-width: none;
+  }
+
+  .seccion {
+    padding: 72px 0;
+  }
 }
 
 @media (max-width: 350px) {
@@ -146,6 +238,10 @@ h1 b {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
   *::before,
   *::after {

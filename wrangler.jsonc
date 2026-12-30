@@ -3,13 +3,30 @@
   // Debe ser igual al nombre del Worker en Cloudflare
   "name": "cv-portafolio-personal",
   "compatibility_date": "2026-12-28",
+  // Código de la descarga del CV. Solo atiende /api/; lo demás se sirve como archivos estáticos
+  "main": "./worker/index.ts",
   // Apaga la dirección workers.dev de producción: la página vive en jonasjm.dev
   "workers_dev": false,
   // Mantiene una dirección de prueba para cada rama
   "preview_urls": true,
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
     // Muestra src/pages/404.astro cuando una dirección no existe
     "not_found_handling": "404-page"
-  }
+  },
+
+  // Descarga del CV en jonasjm.dev
+  "kv_namespaces": [{ "binding": "CV", "id": "9e42031102484d3485abcf54de1623ff" }],
+  "vars": { "TURNSTILE_SITIO": "0x4AAAAAAHIeiTz-FsKjSde8" },
+  "ratelimits": [{ "name": "LIMITE_CV", "namespace_id": "1001", "simple": { "limit": 3, "period": 60 } }],
+
+  // Lo mismo para las vistas previas.
+  "previews": {
+    "kv_namespaces": [{ "binding": "CV", "id": "9e42031102484d3485abcf54de1623ff" }],
+    "vars": { "TURNSTILE_SITIO": "0x4AAAAAAHIeiTz-FsKjSde8" },
+
+  "ratelimits": [{ "name": "LIMITE_CV", "namespace_id": "1001", "simple": { "limit": 3, "period": 60 } }],
+  },
 }

@@ -1,0 +1,100 @@
+---
+import Icono from './Icono.astro';
+import { textos, type Idioma } from '../textos';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const t = textos[Astro.props.idioma].perfil;
+
+const pasos = [
+  { icono: 'shield-halved', texto: t.seguridad },
+  { icono: 'briefcase', texto: t.puesto },
+  { icono: 'location-dot', texto: t.lugar },
+  { icono: 'graduation-cap', texto: t.carrera },
+];
+---
+
+<section class="seccion" id="perfil">
+  <div class="contenedor columnas">
+    <div>
+      <p class="sobretitulo"><Icono nombre="user-astronaut" />{t.etiqueta}</p>
+      <h2>{t.titulo}</h2>
+      {t.parrafos.map((parrafo) => <p class="parrafo">{parrafo}</p>)}
+    </div>
+
+    <div class="siguiente">
+      <h3>{t.siguiente}</h3>
+      <ul>
+        {
+          pasos.map(({ icono, texto }) => (
+            <li>
+              <Icono nombre={icono} />
+              {texto}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .columnas {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    align-items: start;
+    gap: 40px;
+  }
+
+  .parrafo {
+    margin-bottom: 16px;
+    color: var(--texto-parrafo);
+  }
+
+  .siguiente {
+    padding: 26px;
+    background: var(--superficie);
+    border: 1px solid var(--linea);
+    border-top: 3px solid var(--cobre);
+    border-radius: var(--radio-tarjeta);
+  }
+
+  h3 {
+    margin-bottom: 14px;
+    color: var(--cobre);
+    font-size: 14px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--linea);
+    font-size: 14px;
+  }
+
+  li:last-child {
+    border: 0;
+  }
+
+  li :global(.icono) {
+    width: 18px;
+    margin-top: 4px;
+    color: var(--cobre);
+  }
+
+  @media (max-width: 900px) {
+    .columnas {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

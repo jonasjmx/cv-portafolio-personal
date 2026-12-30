@@ -1,0 +1,191 @@
+---
+import Icono from './Icono.astro';
+import { contacto, textos, type Idioma } from '../textos';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const { idioma } = Astro.props;
+const t = textos[idioma].cv;
+---
+
+<div class="descarga" data-idioma={idioma} data-avisos={JSON.stringify(t.avisos)}>
+  <button type="button" class="boton cv" aria-label={t.descargar}>
+    <Icono nombre="download" />
+    <span>{t.boton}</span>
+  </button>
+  <div class="panel" hidden>
+    <p role="status"></p>
+    <a class="correo" href={`mailto:${contacto.correo}`} hidden>{contacto.correo}</a>
+    <div class="verificacion"></div>
+  </div>
+</div>
+
+<script>
+  interface Turnstile {
+    render(caja: HTMLElement, opciones: Record<string, unknown>): string;
+    remove(id: string): void;
+  }
+
+  const GUION = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+
+  const raiz = document.querySelector<HTMLElement>('.descarga')!;
+  const boton = raiz.querySelector('button')!;
+  const panel = raiz.querySelector<HTMLElement>('.panel')!;
+  const estado = panel.querySelector('p')!;
+  const correo = panel.querySelector<HTMLElement>('.correo')!;
+  const caja = panel.querySelector<HTMLElement>('.verificacion')!;
+  const idioma = raiz.dataset.idioma!;
+  const avisos: Record<string, string> = JSON.parse(raiz.dataset.avisos!);
+
+  let ocupado = false;
+  let cierre = 0;
+  let carga: Promise<void> | undefined;
+
+  function avisar(aviso: string, segundos = 0) {
+    clearTimeout(cierre);
+    panel.hidden = false;
+    estado.textContent = avisos[aviso];
+    correo.hidden = aviso !== 'error';
+    if (segundos) cierre = window.setTimeout(() => (panel.hidden = true), segundos * 1000);
+  }
+
+  const turnstile = () => (window as unknown as { turnstile?: Turnstile }).turnstile;
+
+  function cargarTurnstile(): Promise<void> {
+    carga ??= new Promise<void>((listo, fallo) => {
+      const guion = document.createElement('script');
+      guion.src = GUION;
+      guion.onload = () => listo();
+      guion.onerror = () => {
+        guion.remove();
+        carga = undefined;
+        fallo(new Error('No cargó Turnstile'));
+      };
+      document.head.append(guion);
+    });
+    return carga;
+  }
+
+  /** Casi siempre termina sin que la persona haga nada. Si hace falta, muestra una casilla */
+  async function verificar(sitio: string): Promise<string> {
+    let id = '';
+    const espera = new Promise<string>((listo, fallo) => {
+      const fallar = () => fallo(new Error('No terminó la verificación'));
+      id = turnstile()!.render(caja, {
+        sitekey: sitio,
+        action: 'cv',
+        language: idioma,
+        theme: 'dark',
+        size: window.innerWidth < 400 ? 'compact' : 'normal',
+        appearance: 'interaction-only',
+        callback: listo,
+        'before-interactive-callback': () => avisar('verifica'),
+        'error-callback': () => {
+          fallar();
+          return true;
+        },
+        'timeout-callback': fallar,
+        'expired-callback': fallar,
+      });
+    });
+    try {
+      return await espera;
+    } finally {
+      turnstile()?.remove(id);
+    }
+  }
+
+  function guardar(pdf: Blob, nombre: string) {
+    const enlace = document.createElement('a');
+    enlace.href = URL.createObjectURL(pdf);
+    enlace.download = nombre;
+    document.body.append(enlace);
+    enlace.click();
+    enlace.remove();
+    setTimeout(() => URL.revokeObjectURL(enlace.href), 60_000);
+  }
+
+  async function descargar() {
+    const consulta = await fetch('/api/cv').catch(() => null);
+    const sitio = await consulta
+      ?.json()
+      .then((datos) => datos.sitio as string | null)
+      .catch(() => null);
+    if (!sitio) return avisar('pronto', 3);
+
+    await cargarTurnstile();
+    const token = await verificar(sitio);
+    avisar('preparando');
+
+    const respuesta = await fetch('/api/cv', {
+      method: 'POST',
+      body: new URLSearchParams({ token, idioma }),
+    });
+    if (respuesta.status === 503) return avisar('pronto', 3);
+    if (respuesta.status === 429) return avisar('limite', 6);
+    if (!respuesta.ok) throw new Error(`Respuesta ${respuesta.status}`);
+
+    const nombre = respuesta.headers.get('Content-Disposition')?.match(/filename="(.+)"/)?.[1];
+    guardar(await respuesta.blob(), nombre ?? 'CV.pdf');
+    avisar('listo', 4);
+  }
+
+  boton.addEventListener('click', async () => {
+    if (ocupado) return;
+    ocupado = true;
+    avisar('preparando');
+    try {
+      await descargar();
+    } catch (error) {
+      console.warn(error);
+      avisar('error', 12);
+    } finally {
+      ocupado = false;
+    }
+  });
+</script>
+
+<style>
+  .panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 8px;
+    max-width: min(330px, 100%);
+    padding: 8px 14px;
+    background: var(--superficie);
+    border: 1px solid var(--cobre);
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .correo {
+    color: var(--cobre-claro);
+    text-decoration: underline;
+  }
+
+  .verificacion:not(:empty) {
+    margin: 6px 0;
+  }
+
+  @media (max-width: 600px) {
+    .cv {
+      gap: 6px;
+      padding: 9px 11px;
+      font-size: 10.5px;
+      letter-spacing: 0.02em;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .cv {
+      padding: 11px 12px;
+    }
+
+    .cv span {
+      display: none;
+    }
+  }
+</style>

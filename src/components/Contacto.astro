@@ -1,0 +1,200 @@
+---
+import Icono from './Icono.astro';
+import qrGithub from '../assets/qr-github.svg?url';
+import qrLinkedin from '../assets/qr-linkedin.svg?url';
+import { contacto, textos, type Idioma } from '../textos';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const t = textos[Astro.props.idioma].contacto;
+
+const redes = [
+  { nombre: 'GitHub', icono: 'github', qr: qrGithub, alt: t.qrGithub, enlace: contacto.github, texto: 'github.com/jonasjmx' },
+  { nombre: 'LinkedIn', icono: 'linkedin', qr: qrLinkedin, alt: t.qrLinkedin, enlace: contacto.linkedin, texto: 'linkedin.com/in/jonathan-manobanda' },
+];
+
+const datos = [contacto.correo, 'jonasjm.dev', 'Ambato, Ecuador'];
+---
+
+<section class="seccion contacto" id="contacto">
+  <div class="contenedor">
+    <p class="sobretitulo"><Icono nombre="paper-plane" />{t.etiqueta}</p>
+    <h2>{t.titulo}</h2>
+    <p class="ayuda">{t.ayuda}</p>
+
+    <div class="recuadros">
+      {
+        redes.map(({ nombre, icono, qr, alt, enlace, texto }) => (
+          <div class="recuadro">
+            <h3>
+              <Icono nombre={icono} />
+              {nombre}
+            </h3>
+            <div class="qr">
+              <img src={qr} width="140" height="140" alt={alt} loading="lazy" />
+            </div>
+            <a class="enlace" href={enlace} target="_blank" rel="noopener">
+              {texto} ↗
+            </a>
+          </div>
+        ))
+      }
+
+      <div class="recuadro datos" data-copiado={t.copiado}>
+        <h3><Icono nombre="address-card" />{t.datos}</h3>
+        {
+          datos.map((dato) => (
+            <button type="button" class="copiar" data-dato={dato} aria-label={`${t.copiar}: ${dato}`}>
+              <span>{dato}</span>
+              <Icono nombre="copy" />
+            </button>
+          ))
+        }
+        <a class="boton" href={`mailto:${contacto.correo}`}>{t.enviar}</a>
+        <p class="solo-lectores" role="status"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const datos = document.querySelector<HTMLElement>('.datos')!;
+  const estado = datos.querySelector('[role="status"]')!;
+  const copiado = datos.dataset.copiado!;
+
+  datos.querySelectorAll<HTMLButtonElement>('.copiar').forEach((boton) => {
+    const texto = boton.querySelector('span')!;
+    const dato = boton.dataset.dato!;
+    let espera = 0;
+
+    boton.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(dato);
+      } catch {
+        // Si el navegador no deja copiar, el dato queda seleccionado para copiarlo a mano
+        getSelection()?.selectAllChildren(texto);
+        return;
+      }
+      clearTimeout(espera);
+      texto.textContent = copiado;
+      estado.textContent = copiado;
+      espera = window.setTimeout(() => {
+        texto.textContent = dato;
+        estado.textContent = '';
+      }, 1200);
+    });
+  });
+</script>
+
+<style>
+  .contacto {
+    background: var(--fondo-alterno);
+  }
+
+  .recuadros {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+
+  .recuadro {
+    padding: 22px;
+    background: var(--superficie);
+    border: 1px solid var(--linea);
+    border-top: 3px solid var(--cobre);
+    border-radius: var(--radio-tarjeta);
+    text-align: center;
+  }
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    letter-spacing: 0.12em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  h3 :global(.icono) {
+    color: var(--cobre);
+    font-size: 22px;
+  }
+
+  .qr {
+    display: grid;
+    place-items: center;
+    width: 172px;
+    height: 172px;
+    margin: 0 auto 14px;
+    background: var(--arena);
+    border-radius: 14px;
+  }
+
+  .qr img {
+    display: block;
+  }
+
+  .enlace {
+    color: var(--cobre-claro);
+    font-family: var(--letra-tecnica);
+    font-size: 12.5px;
+    word-break: break-all;
+  }
+
+  .datos {
+    text-align: left;
+  }
+
+  .copiar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 12px 14px;
+    background: var(--fondo-profundo);
+    border: 1px solid var(--linea);
+    border-radius: 12px;
+    color: var(--texto);
+    cursor: pointer;
+    font-family: var(--letra-tecnica);
+    font-size: 13px;
+    transition: border-color 0.25s;
+  }
+
+  .copiar:hover {
+    border-color: var(--cobre);
+  }
+
+  .copiar span {
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+
+  .copiar :global(.icono) {
+    color: var(--cobre);
+  }
+
+  .boton {
+    justify-content: center;
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 900px) {
+    .recuadros {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .recuadros {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

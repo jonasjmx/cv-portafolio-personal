@@ -1,0 +1,30 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'svg'> {
+  nombre: string;
+}
+
+const { nombre, class: clase, ...resto } = Astro.props;
+
+const archivos = import.meta.glob<string>('../iconos/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const svg = archivos[`../iconos/${nombre}.svg`];
+if (!svg) throw new Error(`No existe src/iconos/${nombre}.svg`);
+
+const caja = svg.match(/viewBox="([^"]+)"/)?.[1];
+const trazo = svg.match(/<path[\s\S]*\/>/)?.[0];
+---
+
+<svg
+  class:list={['icono', clase]}
+  viewBox={caja}
+  fill="currentColor"
+  preserveAspectRatio="xMinYMid meet"
+  aria-hidden="true"
+  {...resto}
+  set:html={trazo}
+/>

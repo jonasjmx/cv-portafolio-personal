@@ -1,0 +1,134 @@
+---
+import Icono from './Icono.astro';
+import { contacto, textos, type Idioma } from '../textos';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const { pie: t, menu } = textos[Astro.props.idioma];
+
+const enlaces = [
+  { id: 'inicio', icono: 'house', nombre: t.introduccion },
+  { id: 'proyectos', icono: 'folder-open', nombre: menu.proyectos },
+  { id: 'habilidades', icono: 'gears', nombre: menu.habilidades },
+  { id: 'certificados', icono: 'certificate', nombre: menu.certificados },
+];
+---
+
+<footer>
+  <div class="contenedor">
+    <div class="columnas">
+      <div>
+        <h3>{t.nombre}</h3>
+        <span class="etiqueta">{t.rol}</span>
+        <p class="frase-pie">{t.frase}</p>
+      </div>
+
+      <div>
+        <h3>{t.informacion}</h3>
+        <ul>
+          {
+            enlaces.map(({ id, icono, nombre }) => (
+              <li>
+                <a href={`#${id}`}>
+                  <Icono nombre={icono} preserveAspectRatio="xMidYMid meet" />
+                  {nombre}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div>
+        <h3>{menu.contacto}</h3>
+        <ul>
+          <li><Icono nombre="location-dot" preserveAspectRatio="xMidYMid meet" />Ambato, Ecuador</li>
+          <li><Icono nombre="envelope" preserveAspectRatio="xMidYMid meet" />{contacto.correo}</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="final">© 2026 · jonasjm.dev · Ecuador</p>
+  </div>
+</footer>
+
+<style>
+  footer {
+    padding: 44px 0 24px;
+    background: var(--fondo-profundo);
+    border-top: 1px solid var(--cobre);
+  }
+
+  .columnas {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 32px;
+  }
+
+  h3 {
+    margin-bottom: 12px;
+    color: var(--cobre);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .etiqueta {
+    margin-bottom: 12px;
+  }
+
+  .frase-pie {
+    color: var(--texto-secundario);
+    font-size: 14px;
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 4px 0;
+    color: var(--texto-secundario);
+    font-size: 14px;
+    line-height: 22px;
+  }
+
+  li,
+  a {
+    display: flex;
+    align-items: center;
+  }
+
+  a {
+    transition: color 0.25s;
+  }
+
+  a:hover {
+    color: var(--texto);
+  }
+
+  li :global(.icono) {
+    width: 20px;
+    margin-right: 10px;
+    color: var(--cobre);
+  }
+
+  .final {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--linea);
+    color: var(--texto-secundario);
+    font-size: 13px;
+    text-align: center;
+  }
+
+  @media (max-width: 900px) {
+    .columnas {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

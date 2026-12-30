@@ -1,0 +1,224 @@
+---
+import { getCollection } from 'astro:content';
+import Icono from './Icono.astro';
+import TarjetaProyecto from './TarjetaProyecto.astro';
+import { textos, type Idioma } from '../textos';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const { idioma } = Astro.props;
+const t = textos[idioma].proyectos;
+
+const proyectos = (await getCollection('proyectos')).sort((a, b) => a.data.orden - b.data.orden);
+
+const filtros = [
+  { id: 'todos', icono: 'layer-group' },
+  { id: 'ia', icono: 'brain' },
+  { id: 'web', icono: 'window-maximize' },
+  { id: 'infra', icono: 'server' },
+  { id: 'cloud', icono: 'cloud' },
+  { id: 'seg', icono: 'lock' },
+] as const;
+---
+
+<section class="seccion proyectos" id="proyectos">
+  <div class="contenedor">
+    <p class="sobretitulo"><Icono nombre="terminal" />{t.etiqueta}</p>
+    <h2>{t.titulo}</h2>
+    <p class="ayuda">{t.ayuda}</p>
+
+    <div class="filtros" role="group" aria-label={t.filtrar}>
+      {
+        filtros.map(({ id, icono }) => (
+          <button type="button" data-filtro={id} aria-pressed={id === 'todos' ? 'true' : 'false'}>
+            <Icono nombre={icono} />
+            {t.filtros[id]}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="rejilla">
+      <script is:inline>
+        document.getElementById('proyectos').classList.add('plegable');
+      </script>
+      {proyectos.map((proyecto) => <TarjetaProyecto proyecto={proyecto} idioma={idioma} />)}
+    </div>
+  </div>
+</section>
+
+<script>
+  const ESPERA_RATON = 120;
+
+  const rejilla = document.querySelector<HTMLElement>('.rejilla')!;
+  const celdas = [...rejilla.querySelectorAll<HTMLElement>('.celda')];
+  const filtros = [...document.querySelectorAll<HTMLButtonElement>('[data-filtro]')];
+  const fijadas = new Set<HTMLElement>();
+
+  function abrir(celda: HTMLElement, abierta: boolean) {
+    celda.querySelector('.tarjeta')!.classList.toggle('abierta', abierta);
+    celda.querySelector('.abrir')!.setAttribute('aria-expanded', String(abierta));
+  }
+
+  // Fijada: queda abierta y ocupa su sitio
+  function fijar(celda: HTMLElement, fija: boolean) {
+    if (fija) fijadas.add(celda);
+    else fijadas.delete(celda);
+    celda.classList.remove('asomada');
+    abrir(celda, fija);
+  }
+
+  // Asomada: abierta por encima de lo de abajo mientras el ratón o el foco estén en ella
+  function asomar(celda: HTMLElement, asomada: boolean) {
+    if (fijadas.has(celda)) return;
+    celda.classList.toggle('asomada', asomada);
+    abrir(celda, asomada);
+  }
+
+  function medir() {
+    rejilla.classList.add('midiendo');
+    const altos = celdas.map((celda) => celda.offsetHeight);
+    rejilla.classList.remove('midiendo');
+    celdas.forEach((celda, n) => celda.style.setProperty('--alto', `${altos[n]}px`));
+  }
+
+  function filtrar(elegido: string) {
+    filtros.forEach((boton) =>
+      boton.setAttribute('aria-pressed', String(boton.dataset.filtro === elegido)),
+    );
+    celdas.forEach((celda) => {
+      celda.hidden = elegido !== 'todos' && !celda.dataset.filtros!.split(' ').includes(elegido);
+    });
+    medir();
+  }
+
+  celdas.forEach((celda) => {
+    const tarjeta = celda.querySelector<HTMLElement>('.tarjeta')!;
+    const boton = celda.querySelector<HTMLButtonElement>('.abrir')!;
+    let espera = 0;
+
+    abrir(celda, false);
+
+    tarjeta.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(espera);
+      espera = window.setTimeout(() => asomar(celda, true), ESPERA_RATON);
+    });
+    tarjeta.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(espera);
+      asomar(celda, false);
+    });
+    boton.addEventListener('focus', () => {
+      if (boton.matches(':focus-visible')) asomar(celda, true);
+    });
+    tarjeta.addEventListener('focusout', (e) => {
+      if (tarjeta.contains(e.relatedTarget as Node | null) || tarjeta.matches(':hover')) return;
+      asomar(celda, false);
+    });
+    tarjeta.addEventListener('click', (e) => {
+      // Abrir un enlace o seleccionar texto no abre ni cierra la tarjeta
+      if ((e.target as Element).closest('a') || String(getSelection())) return;
+      clearTimeout(espera);
+      fijar(celda, !fijadas.has(celda));
+    });
+  });
+
+  filtros.forEach((boton) =>
+    boton.addEventListener('click', () => filtrar(boton.dataset.filtro!)),
+  );
+
+  // Enlace propio de cada proyecto, por ejemplo #centinela
+  function abrirEnlace() {
+    const celda = celdas.find((c) => `#${c.id}` === location.hash);
+    if (!celda) return;
+    if (celda.hidden) filtrar('todos');
+    fijar(celda, true);
+    celda.scrollIntoView();
+  }
+
+  medir();
+  document.fonts.ready.then(() => {
+    medir();
+    abrirEnlace();
+  });
+  addEventListener('hashchange', abrirEnlace);
+
+  let ajuste = 0;
+  addEventListener('resize', () => {
+    clearTimeout(ajuste);
+    ajuste = window.setTimeout(medir, 120);
+  });
+</script>
+
+<style>
+  .proyectos {
+    position: relative;
+    z-index: 1;
+    background: var(--fondo-alterno);
+  }
+
+  .filtros {
+    display: none;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+
+  .plegable .filtros {
+    display: flex;
+  }
+
+  .filtros button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 16px;
+    background: transparent;
+    border: 1px solid var(--linea);
+    border-radius: var(--radio-boton);
+    color: var(--texto-secundario);
+    cursor: pointer;
+    font: 600 12px var(--letra);
+    letter-spacing: 0.04em;
+    transition:
+      background 0.25s,
+      color 0.25s,
+      border-color 0.25s;
+  }
+
+  .filtros button:hover {
+    border-color: var(--cobre);
+    color: var(--texto);
+  }
+
+  .filtros button[aria-pressed='true'] {
+    background: var(--cobre);
+    border-color: var(--cobre);
+    color: var(--sobre-cobre);
+  }
+
+  .rejilla {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+
+  .plegable .rejilla {
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .rejilla {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .rejilla {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
