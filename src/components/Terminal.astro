@@ -110,20 +110,69 @@ const consolas: Consola[] = [
 </div>
 
 <script>
-  // Cada punto de la barra muestra su consola.
-  const terminal = document.querySelector<HTMLElement>('.terminal');
-  const botones = terminal?.querySelectorAll<HTMLButtonElement>('[data-abrir]');
+  import { quieto } from '../scripts/movimiento';
 
-  botones?.forEach((boton) =>
+  // Cada punto de la barra muestra su consola. Primero se borra la anterior y luego se escribe la nueva.
+  const terminal = document.querySelector<HTMLElement>('.terminal')!;
+  const botones = terminal.querySelectorAll<HTMLButtonElement>('[data-abrir]');
+  let elegida = 'bash';
+  let esperas: number[] = [];
+  let visible = false;
+
+  const despues = (hacer: () => void, ms: number) => esperas.push(window.setTimeout(hacer, ms));
+  const lineas = () => [...terminal.querySelectorAll('.cuerpo:not([hidden]) > div')];
+
+  function mostrar() {
+    terminal.dataset.consola = elegida;
+    terminal.querySelectorAll<HTMLElement>('[data-de]').forEach((parte) => {
+      parte.hidden = parte.dataset.de !== elegida;
+    });
+  }
+
+  function escribir() {
+    mostrar();
+    const nuevas = lineas();
+    nuevas.forEach((linea) => linea.classList.add('fuera'));
+    void terminal.offsetWidth;
+    nuevas.forEach((linea, n) =>
+      despues(() => linea.classList.remove('fuera'), n && 250 + (n - 1) * 360),
+    );
+  }
+
+  function borrar(alTerminar?: () => void) {
+    esperas.forEach(clearTimeout);
+    esperas = [];
+    const escritas = lineas().filter((linea) => !linea.classList.contains('fuera'));
+    escritas.reverse().forEach((linea, n) => despues(() => linea.classList.add('fuera'), n * 30));
+    if (alTerminar) despues(alTerminar, escritas.length && escritas.length * 30 + 320);
+  }
+
+  botones.forEach((boton) =>
     boton.addEventListener('click', () => {
-      const elegida = boton.dataset.abrir;
-      terminal!.dataset.consola = elegida;
+      if (boton.dataset.abrir === elegida) return;
+      elegida = boton.dataset.abrir!;
       botones.forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
-      terminal!.querySelectorAll<HTMLElement>('[data-de]').forEach((parte) => {
-        parte.hidden = parte.dataset.de !== elegida;
-      });
+      if (quieto) mostrar();
+      else borrar(escribir);
     }),
   );
+
+  if (!quieto) {
+    lineas().forEach((linea) => linea.classList.add('fuera'));
+
+    // Se escribe al verla y se borra al pasarla de largo
+    new IntersectionObserver(
+      (entradas) => {
+        const { intersectionRatio, intersectionRect, boundingClientRect } = entradas.at(-1)!;
+        const pasada = intersectionRect.top > boundingClientRect.top + 2;
+        const seVe = intersectionRatio > (pasada ? 0.8 : 0.25);
+        if (seVe === visible) return;
+        visible = seVe;
+        borrar(seVe ? escribir : undefined);
+      },
+      { threshold: [0, 0.1, 0.25, 0.3, 0.5, 0.7, 0.8, 0.85, 0.95, 1] },
+    ).observe(terminal);
+  }
 </script>
 
 <style>
@@ -138,6 +187,9 @@ const consolas: Consola[] = [
     border: 1px solid var(--linea);
     border-radius: 14px;
     box-shadow: 0 30px 60px -30px #000;
+    transition:
+      background 0.4s,
+      border-color 0.4s;
   }
 
   .terminal[data-consola='git'] {
@@ -236,6 +288,19 @@ const consolas: Consola[] = [
     font-family: var(--letra-tecnica);
     font-size: 13px;
     line-height: 1.9;
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .cuerpo > div {
+      transition:
+        opacity 0.35s,
+        transform 0.35s;
+    }
+
+    .cuerpo > .fuera {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
   }
 
   .comando {

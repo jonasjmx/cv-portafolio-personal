@@ -34,6 +34,7 @@ const es = {
       'IA aplicada al desarrollo',
       'Rumbo a la ciberseguridad',
     ],
+    pausar: 'Pausar la frase animada',
     resumen:
       'Construyo aplicaciones, preparo servidores y servicios para Cloud y Local. Ambato, Ecuador.',
     verProyectos: 'Ver proyectos',

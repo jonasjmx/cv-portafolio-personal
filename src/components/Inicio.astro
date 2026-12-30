@@ -11,15 +11,15 @@ interface Props {
 const { idioma } = Astro.props;
 const t = textos[idioma].inicio;
 
-/** Iconos que asoman detrás de la foto: posición y giro */
+/** Iconos que asoman detrás de la foto: posición, giro y hacia dónde salen */
 const tecnologias = [
-  { icono: 'python', x: '3%', y: '15%', giro: '-10deg' },
-  { icono: 'react', x: '60%', y: '15%', giro: '10deg' },
-  { icono: 'docker', x: '0%', y: '47%', giro: '-8deg' },
-  { icono: 'linux', x: '86%', y: '42%', giro: '8deg' },
-  { icono: 'aws', x: '30%', y: '2%', giro: '0deg' },
-  { icono: 'database', x: '10%', y: '80%', giro: '-8deg' },
-  { icono: 'cloudflare', x: '90%', y: '81%', giro: '8deg' },
+  { icono: 'python', x: '3%', y: '15%', giro: '-10deg', dx: '-50px', dy: '-14px' },
+  { icono: 'react', x: '60%', y: '15%', giro: '10deg', dx: '50px', dy: '-14px' },
+  { icono: 'docker', x: '0%', y: '47%', giro: '-8deg', dx: '-56px', dy: '-4px' },
+  { icono: 'linux', x: '86%', y: '42%', giro: '8deg', dx: '50px', dy: '-26px' },
+  { icono: 'aws', x: '30%', y: '2%', giro: '0deg', dx: '0px', dy: '-44px' },
+  { icono: 'database', x: '10%', y: '80%', giro: '-8deg', dx: '-56px', dy: '0px' },
+  { icono: 'cloudflare', x: '90%', y: '81%', giro: '8deg', dx: '54px', dy: '0px' },
 ];
 ---
 
@@ -31,7 +31,18 @@ const tecnologias = [
         <h1>Jonathan <b>Manobanda</b></h1>
         <div class="rol">
           <span class="solo-lectores">{t.frases.join('. ')}</span>
-          <span class="visible" aria-hidden="true">{t.frases[0]}<span class="cursor"></span></span>
+          <button
+            type="button"
+            class="animada"
+            aria-label={t.pausar}
+            aria-hidden="true"
+            data-frases={JSON.stringify(t.frases)}
+            disabled
+          >
+            <span class="visible"><span class="texto">{t.frases[0]}</span><span class="cursor"></span></span>
+            <Icono nombre="pause" class="pausar" />
+            <Icono nombre="play" class="seguir" />
+          </button>
         </div>
         <p class="resumen">{t.resumen}</p>
         <div class="acciones">
@@ -52,8 +63,8 @@ const tecnologias = [
       <div>
         <div class="foto">
           {
-            tecnologias.map(({ icono, x, y, giro }) => (
-              <span class="tecnologia" style={`--x:${x};--y:${y};--giro:${giro}`}>
+            tecnologias.map(({ icono, x, y, giro, dx, dy }) => (
+              <span class="tecnologia" style={`--x:${x};--y:${y};--giro:${giro};--dx:${dx};--dy:${dy}`}>
                 <Icono nombre={icono} />
               </span>
             ))
@@ -83,6 +94,81 @@ const tecnologias = [
     </div>
   </div>
 </section>
+
+<script>
+  import { quieto } from '../scripts/movimiento';
+
+  // Iconos de la foto: con el ratón salen solos; con un toque salen y se esconden
+  const foto = document.querySelector<HTMLElement>('.foto')!;
+  foto.addEventListener('click', () => foto.classList.toggle('viva'));
+
+  // Frase que se escribe y se borra. Se pausa al pulsarla
+  const boton = document.querySelector<HTMLButtonElement>('.animada')!;
+  const texto = boton.querySelector('.texto')!;
+  const frases: string[] = JSON.parse(boton.dataset.frases!);
+  let frase = 0;
+  let letras = 0;
+  let borrando = false;
+  let espera = 0;
+
+  function escribir() {
+    letras += borrando ? -1 : 1;
+    texto.textContent = frases[frase].slice(0, letras);
+    let pausa = borrando ? 35 : 70;
+    if (!borrando && letras >= frases[frase].length) {
+      borrando = true;
+      pausa = 1600;
+    } else if (borrando && letras <= 0) {
+      borrando = false;
+      frase = (frase + 1) % frases.length;
+      pausa = 300;
+    }
+    espera = window.setTimeout(escribir, pausa);
+  }
+
+  if (!quieto) {
+    boton.disabled = false;
+    boton.removeAttribute('aria-hidden');
+    boton.setAttribute('aria-pressed', 'false');
+    boton.addEventListener('click', () => {
+      const pausada = boton.getAttribute('aria-pressed') !== 'true';
+      boton.setAttribute('aria-pressed', String(pausada));
+      clearTimeout(espera);
+      if (!pausada) return escribir();
+      // En pausa se lee la frase completa
+      texto.textContent = frases[frase];
+      letras = frases[frase].length;
+      borrando = true;
+    });
+    escribir();
+
+    // Las cifras cuentan una sola vez, al verlas. B1 no cuenta
+    const alVer = new IntersectionObserver((entradas) =>
+      entradas.forEach(({ target, isIntersecting }) => {
+        if (!isIntersecting) return;
+        alVer.unobserve(target);
+        contar(target);
+      }),
+    );
+    document.querySelectorAll('.cifra b').forEach((cifra) => {
+      if (parseInt(cifra.textContent!)) alVer.observe(cifra);
+    });
+  }
+
+  function contar(cifra: Element) {
+    const final = cifra.textContent!;
+    const total = parseInt(final);
+    let valor = 0;
+    cifra.textContent = '0';
+    const reloj = setInterval(() => {
+      valor = Math.min(total, valor + Math.ceil(total / 40));
+      cifra.textContent = String(valor);
+      if (valor < total) return;
+      clearInterval(reloj);
+      setTimeout(() => (cifra.textContent = final), 400);
+    }, 30);
+  }
+</script>
 
 <style>
   .inicio {
@@ -121,10 +207,45 @@ const tecnologias = [
     font-size: 18px;
   }
 
-  .rol .visible {
-    display: inline-block;
+  .animada {
+    display: inline-flex;
+    align-items: center;
     min-height: 30px;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+  }
+
+  .animada:enabled {
+    cursor: pointer;
+  }
+
+  .animada .visible {
+    display: inline-block;
+    min-width: 27ch;
     white-space: nowrap;
+  }
+
+  /* El icono de pausa aparece con el ratón, con el foco o en pausa */
+  .animada :global(.icono) {
+    color: var(--texto-secundario);
+    font-size: 12px;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .animada:enabled:hover :global(.icono),
+  .animada:focus-visible :global(.icono),
+  .animada[aria-pressed='true'] :global(.icono) {
+    opacity: 1;
+  }
+
+  .animada:not([aria-pressed='true']) :global(.seguir),
+  .animada[aria-pressed='true'] :global(.pausar) {
+    display: none;
   }
 
   .cursor {
@@ -133,6 +254,11 @@ const tecnologias = [
     height: 1.1em;
     background: var(--cobre);
     vertical-align: -3px;
+    animation: parpadeo 1s steps(2) infinite;
+  }
+
+  .animada[aria-pressed='true'] .cursor {
+    animation: none;
   }
 
   .resumen {
@@ -190,6 +316,7 @@ const tecnologias = [
     height: 430px;
     aspect-ratio: 278 / 508;
     margin: 0 auto;
+    cursor: pointer;
   }
 
   .foto::before {
@@ -247,6 +374,27 @@ const tecnologias = [
     font-size: 25px;
     opacity: 0.85;
     pointer-events: none;
+    transition:
+      transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+      opacity 0.4s,
+      color 0.3s,
+      border-color 0.3s;
+  }
+
+  .foto.viva .tecnologia {
+    transform: translate(var(--dx), var(--dy)) rotate(0deg);
+    border-color: var(--cobre);
+    color: var(--cobre);
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    .foto:hover .tecnologia {
+      transform: translate(var(--dx), var(--dy)) rotate(0deg);
+      border-color: var(--cobre);
+      color: var(--cobre);
+      opacity: 1;
+    }
   }
 
   /* Cifras */

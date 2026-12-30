@@ -19,7 +19,7 @@ const resto = tecnologias.slice(3);
 const idDetalle = `detalle-${proyecto.id}`;
 ---
 
-<div class="celda" id={proyecto.id} data-filtros={filtros.join(' ')}>
+<div class="celda aparece" id={proyecto.id} data-filtros={filtros.join(' ')}>
   <article class="tarjeta">
     <div class="simbolo"><Icono nombre={icono} /></div>
     <p class="contexto">{p.contexto}</p>
@@ -141,6 +141,7 @@ const idDetalle = `detalle-${proyecto.id}`;
   .detalle {
     display: grid;
     grid-template-rows: 1fr;
+    transition: grid-template-rows 0.45s ease;
   }
 
   .detalle > div {
@@ -262,7 +263,13 @@ const idDetalle = `detalle-${proyecto.id}`;
   }
 
   :global(.plegable) .tarjeta:not(.abierta) .detalle > div {
+    /* Se oculta al terminar de plegarse, para que no reciba el foco */
     visibility: hidden;
+    transition: visibility 0s 0.45s;
+  }
+
+  .abrir :global(.icono) {
+    transition: transform 0.3s;
   }
 
   .abierta .abrir :global(.icono) {
@@ -278,6 +285,11 @@ const idDetalle = `detalle-${proyecto.id}`;
     position: absolute;
     inset: 0 0 auto;
     box-shadow: 0 24px 48px -12px #000;
+  }
+
+  /* Al fijarla con el ratón encima, lo de abajo baja a la vez que ella */
+  .celda.creciendo {
+    transition: height 0.45s ease;
   }
 
   /* Mide cada fila con las tarjetas cerradas, para que las vecinas no se estiren */

@@ -36,6 +36,7 @@ const en: Textos = {
       'AI applied to development',
       'Heading into cybersecurity',
     ],
+    pausar: 'Pause the animated phrase',
     resumen:
       "I build applications, and I also set up the servers they run on. Based in Ambato, Ecuador.",
     verProyectos: 'See projects',

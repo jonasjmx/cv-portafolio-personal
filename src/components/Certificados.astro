@@ -12,10 +12,10 @@ const t = textos[Astro.props.idioma].certificados;
 
 <section class="seccion" id="certificados">
   <div class="contenedor">
-    <p class="sobretitulo"><Icono nombre="award" />{t.etiqueta}</p>
-    <h2>{t.titulo}</h2>
+    <p class="sobretitulo aparece"><Icono nombre="award" /><span class="escribe">{t.etiqueta}</span></p>
+    <h2 class="aparece"><span class="escribe">{t.titulo}</span></h2>
 
-    <div class="rejilla-certificados">
+    <div class="rejilla-certificados aparece">
       {
         certificados.map(({ emisor, icono, anio, cursos }) => (
           <article>

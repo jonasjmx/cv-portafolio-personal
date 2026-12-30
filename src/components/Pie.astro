@@ -1,5 +1,6 @@
 ---
 import Icono from './Icono.astro';
+import pato from '../assets/pato.webp';
 import { contacto, textos, type Idioma } from '../textos';
 
 interface Props {
@@ -22,7 +23,7 @@ const enlaces = [
       <div>
         <h3>{t.nombre}</h3>
         <span class="etiqueta">{t.rol}</span>
-        <p class="frase-pie">{t.frase}</p>
+        <p class="frase-pie"><button type="button">{t.frase}</button></p>
       </div>
 
       <div>
@@ -52,7 +53,105 @@ const enlaces = [
 
     <p class="final">© 2026 · jonasjm.dev · Ecuador</p>
   </div>
+
+  <!-- Aparece al pulsar la frase. La imagen se descarga en ese momento -->
+  <div class="pato" aria-hidden="true" hidden>
+    <img data-src={pato.src} width={pato.width} height={pato.height} alt="" />
+  </div>
 </footer>
+
+<script>
+  import { quieto } from '../scripts/movimiento';
+
+  const frase = document.querySelector<HTMLButtonElement>('.frase-pie button')!;
+  const escena = document.querySelector<HTMLElement>('.pato')!;
+  const pato = escena.querySelector('img')!;
+  let enEscena = false;
+  let cancelar = () => {};
+
+  /** Posición del pato: cuánto baja (en % de su alto), su ancho y su alto */
+  const pose = (baja: number, ancho = 1, alto = ancho, giro = 0) => ({
+    transform: `translateY(${baja}%) rotate(${giro}deg) scale(${ancho}, ${alto})`,
+  });
+  const EN_PIE = pose(-4);
+
+  async function mover(pasos: Keyframe[], duration: number, opciones: KeyframeAnimationOptions = {}) {
+    const animacion = pato.animate(pasos, { duration, fill: 'forwards', ...opciones });
+    cancelar = () => animacion.cancel();
+    await animacion.finished;
+  }
+
+  // Se queda en su sitio y desaparece poco a poco
+  const desvanecer = () =>
+    mover([{ ...EN_PIE, opacity: 1 }, { ...EN_PIE, opacity: 0 }], 2000);
+
+  async function actuar() {
+    // Sube muy despacio hasta medio cuerpo y baja de golpe
+    await mover([pose(80, 0.75), pose(37.5, 0.75)], 4000);
+    await mover([pose(37.5, 0.75), pose(80, 0.75)], 500, { easing: 'ease-in' });
+    // Salta hacia la pantalla y cae de pie, más grande
+    await mover(
+      [
+        { ...pose(110, 0.6), easing: 'ease-out' },
+        { ...pose(-45), offset: 0.5, easing: 'ease-in' },
+        { ...pose(-4, 1.06, 0.92), offset: 0.85, easing: 'ease-out' },
+        EN_PIE,
+      ],
+      800,
+    );
+    // Saltos suaves y cortos en su sitio: 8 en 5 segundos
+    await mover(
+      [
+        { ...EN_PIE, easing: 'ease-out' },
+        { ...pose(-13, 0.99, 1.02, 7), offset: 0.225, easing: 'ease-in' },
+        { ...pose(-4, 1.03, 0.96), offset: 0.425, easing: 'ease-out' },
+        { ...EN_PIE, offset: 0.5, easing: 'ease-out' },
+        { ...pose(-13, 0.99, 1.02, -7), offset: 0.725, easing: 'ease-in' },
+        { ...pose(-4, 1.03, 0.96), offset: 0.925, easing: 'ease-out' },
+        EN_PIE,
+      ],
+      1250,
+      { iterations: 4 },
+    );
+    await desvanecer();
+  }
+
+  /** Con movimiento reducido el pato aparece quieto y se desvanece */
+  async function posar() {
+    await new Promise<void>((listo, fin) => {
+      pato.style.transform = EN_PIE.transform;
+      const espera = setTimeout(listo, 4000);
+      cancelar = () => {
+        clearTimeout(espera);
+        fin();
+      };
+    });
+    await desvanecer();
+  }
+
+  frase.addEventListener('click', async (e) => {
+    // Pulsar otra vez lo despide. Un doble clic cuenta como uno
+    if (enEscena) {
+      if (e.detail < 2) cancelar();
+      return;
+    }
+    enEscena = true;
+    try {
+      pato.src ||= pato.dataset.src!;
+      await pato.decode();
+      escena.hidden = false;
+      await (quieto ? posar() : actuar());
+    } catch {
+      // Se pulsó otra vez o la imagen no cargó: no se muestra nada
+      if (!pato.naturalWidth) pato.removeAttribute('src');
+    } finally {
+      escena.hidden = true;
+      pato.getAnimations().forEach((animacion) => animacion.cancel());
+      cancelar = () => {};
+      enEscena = false;
+    }
+  });
+</script>
 
 <style>
   footer {
@@ -83,6 +182,45 @@ const enlaces = [
   .frase-pie {
     color: var(--texto-secundario);
     font-size: 14px;
+  }
+
+  .frase-pie button {
+    padding: 0;
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    text-align: left;
+    transition: color 0.25s;
+  }
+
+  .frase-pie button:hover {
+    color: var(--texto);
+  }
+
+  /* El pato pasa por delante de la página sin tapar clics ni mover nada */
+  .pato:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: end center;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .pato img {
+    width: auto;
+    height: min(45svh, 336px, 80vw);
+    transform: translateY(110%);
+    transform-origin: bottom;
+  }
+
+  @media print {
+    .pato:not([hidden]) {
+      display: none;
+    }
   }
 
   ul {

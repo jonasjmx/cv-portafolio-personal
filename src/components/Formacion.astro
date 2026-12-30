@@ -8,6 +8,9 @@ interface Props {
 
 const t = textos[Astro.props.idioma].formacion;
 
+/** Niveles por los que pasa cada idioma hasta llegar al suyo */
+const niveles = ['N/A', 'A1', 'A2', 'B1', 'B2', 'C1', t.nativo];
+
 const idiomas = [
   { nombre: t.espanol, nivel: t.nativo, ancho: 100 },
   { nombre: t.ingles, nivel: 'B1', ancho: 50 },
@@ -16,10 +19,10 @@ const idiomas = [
 
 <section class="seccion formacion" id="formacion">
   <div class="contenedor">
-    <p class="sobretitulo"><Icono nombre="graduation-cap" />{t.etiqueta}</p>
-    <h2>{t.titulo}</h2>
+    <p class="sobretitulo aparece"><Icono nombre="graduation-cap" /><span class="escribe">{t.etiqueta}</span></p>
+    <h2 class="aparece"><span class="escribe">{t.titulo}</span></h2>
 
-    <div class="recuadros">
+    <div class="recuadros aparece">
       <div class="recuadro">
         <h3><Icono nombre="building-columns" />{t.estudios}</h3>
         <h4>{t.carrera}</h4>
@@ -29,10 +32,10 @@ const idiomas = [
 
       <div class="recuadro">
         <h3><Icono nombre="language" />{t.idiomas}</h3>
-        <ul>
+        <ul class="idiomas-nivel">
           {
             idiomas.map(({ nombre, nivel, ancho }) => (
-              <li>
+              <li data-niveles={niveles.slice(0, niveles.indexOf(nivel) + 1).join()}>
                 <b>{nombre}</b>
                 <span>{nivel}</span>
                 <div class="barra">
@@ -46,6 +49,87 @@ const idiomas = [
     </div>
   </div>
 </section>
+
+<script>
+  import { quieto, REPETIR } from '../scripts/movimiento';
+
+  const DURACION = 1800;
+
+  const lista = document.querySelector<HTMLElement>('.idiomas-nivel')!;
+  const filas = [...lista.querySelectorAll('li')].map((fila) => {
+    const barra = fila.querySelector<HTMLElement>('.barra div')!;
+    return {
+      texto: fila.querySelector('span')!,
+      barra,
+      ancho: barra.style.width,
+      niveles: fila.dataset.niveles!.split(','),
+    };
+  });
+  let esperas: number[] = [];
+  let avanzando = false;
+  let visible = false;
+
+  function vaciar() {
+    esperas.forEach(clearTimeout);
+    esperas = [];
+    avanzando = false;
+    filas.forEach(({ texto, barra, niveles }) => {
+      barra.style.transition = 'none';
+      barra.style.width = '0';
+      void barra.offsetWidth;
+      texto.textContent = niveles[0];
+    });
+  }
+
+  function avanzar() {
+    if (avanzando) return;
+    avanzando = true;
+    filas.forEach(({ texto, barra, ancho, niveles }) => {
+      barra.style.transition = `width ${DURACION}ms linear`;
+      barra.style.width = ancho;
+      const pasos = niveles.length - 1;
+      for (let n = 1; n <= pasos; n++) {
+        const cambiar = () => {
+          texto.textContent = niveles[n];
+          texto.animate(
+            [{ opacity: 0.2, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }],
+            { duration: 200, easing: 'ease-out' },
+          );
+        };
+        esperas.push(window.setTimeout(cambiar, (DURACION * n) / pasos));
+      }
+    });
+  }
+
+  if (!quieto) {
+    const recuadro = lista.closest('.recuadro')!;
+    vaciar();
+    new IntersectionObserver(
+      (entradas) => {
+        const parte = entradas.at(-1)!.intersectionRatio;
+        visible = parte >= 0.6;
+        if (visible) avanzar();
+        else if (parte === 0) vaciar();
+      },
+      { threshold: [0, 0.6] },
+    ).observe(recuadro);
+
+    document.getElementById('formacion')!.addEventListener(REPETIR, () => {
+      vaciar();
+      esperas.push(window.setTimeout(() => visible && avanzar(), 450));
+    });
+
+    // Al imprimir o guardar como PDF, los niveles salen completos
+    addEventListener('beforeprint', () => {
+      vaciar();
+      filas.forEach(({ texto, barra, ancho, niveles }) => {
+        barra.style.width = ancho;
+        texto.textContent = niveles.at(-1)!;
+      });
+      avanzando = true;
+    });
+  }
+</script>
 
 <style>
   .formacion {
